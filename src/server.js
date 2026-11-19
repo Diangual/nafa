@@ -78,7 +78,10 @@ export function createApp(customDb) {
   }, 5 * 60 * 1000).unref();
 
   // SÉCURITÉ : Ne servir QUE public/index.html sur la racine '/'
+  // et les assets statiques stricts dans public/assets/
   // Jamais express.static('.') pour éviter d'exposer .env ou xidmatech.db
+  app.use('/assets', express.static(path.resolve(__dirname, '../public/assets')));
+
   app.get('/', (req, res) => {
     const indexPath = path.resolve(__dirname, '../public/index.html');
     res.sendFile(indexPath, { dotfiles: 'allow' });

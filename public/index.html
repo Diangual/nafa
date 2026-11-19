@@ -3,92 +3,136 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NAFA SaaS | Comptabilité SYSCOHADA Révisé - TPE/PME</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg width='48' height='48' viewBox='0 0 48 48' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='48' height='48' rx='12' fill='%230f766e'/%3E%3Cpath d='M13 35V13C13 11.9 13.9 11 15 11C16.1 11 17 11.9 17 13V35C17 36.1 16.1 37 15 37C13.9 37 13 36.1 13 35Z' fill='white'/%3E%3Cpath d='M31 35V13C31 11.9 31.9 11 33 11C34.1 11 35 11.9 35 13V35C35 36.1 34.1 37 33 37C31.9 37 31 36.1 31 35Z' fill='white'/%3E%3Cpath d='M15 13L33 35' stroke='%2334d399' stroke-width='4' stroke-linecap='round'/%3E%3Cellipse cx='24' cy='24' rx='6' ry='8' fill='%23f59e0b' transform='rotate(-15 24 24)'/%3E%3Cpath d='M23.5 19C24 22 24 26 23.5 29' stroke='%2378350f' stroke-width='1.5' stroke-linecap='round' transform='rotate(-15 24 24)'/%3E%3C/svg%3E">
+  <title>NAFA SaaS | Comptabilité SYSCOHADA Révisé - TPE/PME - XidmaTech SAS</title>
+  
+  <!-- Favicon officiel NAFA SaaS Cauri -->
+  <link rel="icon" type="image/svg+xml" href="assets/isotype_nafa-saas_couleur.svg">
+  
+  <!-- Typographie officielle : Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   
   <style>
-    /* VARIABLES DE THÈME JOUR / NUIT */
+    /* ==========================================================================
+       CHARTE GRAPHIQUE OFFICIELLE XIDMATECH SAS & NAFA SAAS
+       Palette :
+         - Vert Émeraude (NAFA SaaS)   : #0E9F6E
+         - Or Prestigieux (XidmaTech)   : #D4AF37
+         - Bleu Nuit Profond (Corporate): #0D1B2A
+         - Gris Ardoise (Texte neutre)  : #5B6776
+         - Gris Bordure                 : #D9DFE6
+         - Blanc Cassé / Ice Gray       : #F3F5F8
+       ========================================================================== */
     :root {
-      --primary: #0f766e;
-      --primary-dark: #115e59;
-      --primary-light: #ccfbf1;
-      --primary-glow: rgba(15, 118, 110, 0.2);
-      --accent: #2563eb;
-      --bg: #f8fafc;
-      --card-bg: #ffffff;
-      --card-hover: #f1f5f9;
-      --header-bg: rgba(255, 255, 255, 0.92);
-      --text: #0f172a;
-      --text-muted: #64748b;
-      --text-light: #94a3b8;
-      --border: #e2e8f0;
-      --border-subtle: #f1f5f9;
-      --input-bg: #ffffff;
-      --table-header: #f8fafc;
-      --table-row-hover: #f8fafc;
-      --table-foot: #f1f5f9;
-      --success: #16a34a;
-      --success-bg: #dcfce7;
-      --success-border: #86efac;
-      --warning: #d97706;
-      --warning-bg: #fef3c7;
-      --warning-border: #fcd34d;
-      --danger: #dc2626;
-      --danger-bg: #fee2e2;
-      --danger-border: #fca5a5;
-      --info: #0284c7;
-      --info-bg: #e0f2fe;
-      --info-border: #bae6fd;
+      /* Mode Jour (Light) */
+      --primary: #0E9F6E;
+      --primary-dark: #09734F;
+      --primary-light: #E8F8F2;
+      --primary-glow: rgba(14, 159, 110, 0.22);
+      
+      --accent: #D4AF37;
+      --accent-dark: #9A7B14;
+      --accent-light: #FDF9EA;
+      --accent-glow: rgba(212, 175, 55, 0.25);
+      
+      --bg: #F3F5F8;
+      --card-bg: #FFFFFF;
+      --card-hover: #F8FAFC;
+      --header-bg: rgba(255, 255, 255, 0.95);
+      
+      --text: #0D1B2A;
+      --text-muted: #5B6776;
+      --text-light: #8E9CAE;
+      
+      --border: #D9DFE6;
+      --border-subtle: #EBEFF4;
+      --input-bg: #FFFFFF;
+      
+      --table-header: #F3F5F8;
+      --table-row-hover: #F8FAFC;
+      --table-foot: #EBEFF4;
+      
+      --success: #0E9F6E;
+      --success-bg: #DEF7EC;
+      --success-border: #84E1BC;
+      
+      --warning: #D4AF37;
+      --warning-bg: #FEF9E7;
+      --warning-border: #F0DE96;
+      
+      --danger: #C62828;
+      --danger-bg: #FDE8E8;
+      --danger-border: #F8B4B4;
+      
+      --info: #00897B;
+      --info-bg: #E6FFFA;
+      --info-border: #81E6D9;
+      
       --radius: 14px;
       --radius-sm: 8px;
-      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
-      --shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.06), 0 2px 6px -1px rgba(0, 0, 0, 0.04);
-      --shadow-lg: 0 12px 28px -4px rgba(0, 0, 0, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.04);
-      --flow-arrow: #0d9488;
+      --shadow-sm: 0 1px 3px rgba(13, 27, 42, 0.05);
+      --shadow: 0 4px 14px -2px rgba(13, 27, 42, 0.07), 0 2px 6px -1px rgba(13, 27, 42, 0.04);
+      --shadow-lg: 0 14px 32px -4px rgba(13, 27, 42, 0.1), 0 4px 12px -2px rgba(13, 27, 42, 0.05);
+      --flow-arrow: #0E9F6E;
     }
 
     [data-theme="dark"] {
-      --primary: #14b8a6;
-      --primary-dark: #0f766e;
-      --primary-light: rgba(20, 184, 166, 0.15);
-      --primary-glow: rgba(20, 184, 166, 0.3);
-      --accent: #3b82f6;
-      --bg: #0b1120;
-      --card-bg: #151e32;
-      --card-hover: #1c2742;
-      --header-bg: rgba(21, 30, 50, 0.9);
-      --text: #f8fafc;
-      --text-muted: #94a3b8;
-      --text-light: #64748b;
-      --border: #22304d;
-      --border-subtle: #19243c;
-      --input-bg: #0f172a;
-      --table-header: #10182b;
-      --table-row-hover: #19243c;
-      --table-foot: #10182b;
-      --success: #22c55e;
-      --success-bg: rgba(34, 197, 94, 0.16);
-      --success-border: rgba(34, 197, 94, 0.35);
-      --warning: #f59e0b;
-      --warning-bg: rgba(245, 158, 11, 0.16);
-      --warning-border: rgba(245, 158, 11, 0.35);
-      --danger: #ef4444;
-      --danger-bg: rgba(239, 68, 68, 0.16);
-      --danger-border: rgba(239, 68, 68, 0.35);
-      --info: #38bdf8;
-      --info-bg: rgba(56, 189, 248, 0.16);
-      --info-border: rgba(56, 189, 248, 0.35);
-      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
-      --shadow: 0 4px 14px -2px rgba(0, 0, 0, 0.35);
-      --shadow-lg: 0 12px 30px -4px rgba(0, 0, 0, 0.5);
-      --flow-arrow: #2dd4bf;
+      /* Mode Nuit (Dark) */
+      --primary: #0E9F6E;
+      --primary-dark: #09734F;
+      --primary-light: rgba(14, 159, 110, 0.18);
+      --primary-glow: rgba(14, 159, 110, 0.35);
+      
+      --accent: #D4AF37;
+      --accent-dark: #9A7B14;
+      --accent-light: rgba(212, 175, 55, 0.16);
+      --accent-glow: rgba(212, 175, 55, 0.35);
+      
+      --bg: #0D1B2A;
+      --card-bg: #16283C;
+      --card-hover: #1D3249;
+      --header-bg: rgba(22, 40, 60, 0.94);
+      
+      --text: #FFFFFF;
+      --text-muted: #D9DFE6;
+      --text-light: #8E9CAE;
+      
+      --border: rgba(217, 223, 230, 0.16);
+      --border-subtle: rgba(217, 223, 230, 0.08);
+      --input-bg: #0F1D2E;
+      
+      --table-header: #112032;
+      --table-row-hover: #1A2F45;
+      --table-foot: #112032;
+      
+      --success: #34D399;
+      --success-bg: rgba(14, 159, 110, 0.2);
+      --success-border: rgba(14, 159, 110, 0.4);
+      
+      --warning: #FBBF24;
+      --warning-bg: rgba(212, 175, 55, 0.18);
+      --warning-border: rgba(212, 175, 55, 0.38);
+      
+      --danger: #F87171;
+      --danger-bg: rgba(198, 40, 40, 0.2);
+      --danger-border: rgba(248, 113, 113, 0.38);
+      
+      --info: #38BDF8;
+      --info-bg: rgba(0, 137, 123, 0.2);
+      --info-border: rgba(56, 189, 248, 0.38);
+      
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+      --shadow: 0 4px 14px -2px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 14px 34px -4px rgba(0, 0, 0, 0.6);
+      --flow-arrow: #34D399;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       transition: background-color 0.25s ease, border-color 0.25s ease, color 0.15s ease;
     }
 
@@ -99,15 +143,18 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* EN-TÊTE GLASSO-MORPHISME */
+    /* ==========================================================================
+       EN-TÊTE FIXE ET LOGO OFFICIEL
+       ========================================================================== */
     header {
       background: var(--header-bg);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
-      padding: 0.85rem 1.5rem;
+      padding: 0.75rem 1.5rem;
       position: sticky;
       top: 0;
       z-index: 50;
@@ -115,7 +162,7 @@
     }
 
     .header-container {
-      max-width: 1240px;
+      max-width: 1260px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
@@ -127,53 +174,66 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 0.85rem;
+      gap: 1rem;
       text-decoration: none;
       cursor: pointer;
+      user-select: none;
     }
 
-    .brand-logo {
-      width: 44px;
-      height: 44px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      filter: drop-shadow(0 2px 4px var(--primary-glow));
+    .brand-logo-img {
+      height: 40px;
+      width: auto;
+      display: block;
+      transition: transform 0.2s ease;
     }
 
-    .brand-logo svg {
-      width: 100%;
-      height: 100%;
+    .brand:hover .brand-logo-img {
+      transform: scale(1.02);
+    }
+
+    /* Gestion des logos clair/sombre */
+    .logo-light {
       display: block;
     }
-
-    .brand-title h1 {
-      font-size: 1.3rem;
-      font-weight: 800;
-      color: var(--text);
-      display: flex;
-      align-items: center;
-      gap: 0.45rem;
-      letter-spacing: -0.02em;
+    .logo-dark {
+      display: none;
     }
 
-    .brand-saas-badge {
-      background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
-      color: white;
+    [data-theme="dark"] .logo-light {
+      display: none !important;
+    }
+    [data-theme="dark"] .logo-dark {
+      display: block !important;
+    }
+
+    .brand-divider {
+      width: 1px;
+      height: 30px;
+      background: var(--border);
+    }
+
+    .brand-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-pill-ohada {
       font-size: 0.65rem;
       font-weight: 800;
       letter-spacing: 0.08em;
+      color: var(--accent);
       text-transform: uppercase;
-      padding: 0.15rem 0.5rem;
-      border-radius: 6px;
-      box-shadow: 0 1px 2px rgba(15, 118, 110, 0.3);
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
     }
 
-    .brand-title p {
-      font-size: 0.78rem;
+    .brand-meta p {
+      font-size: 0.8rem;
       color: var(--text-muted);
-      font-weight: 500;
+      font-weight: 600;
+      margin: 0;
     }
 
     .header-controls {
@@ -186,30 +246,36 @@
     .company-pill {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.55rem;
       background: var(--card-bg);
       border: 1px solid var(--border);
-      padding: 0.4rem 0.85rem;
+      padding: 0.42rem 0.95rem;
       border-radius: 9999px;
       font-size: 0.82rem;
-      font-weight: 500;
+      font-weight: 600;
       color: var(--text-muted);
       box-shadow: var(--shadow-sm);
+      transition: all 0.2s ease;
+    }
+
+    .company-pill:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
     }
 
     .live-dot {
       width: 8px;
       height: 8px;
-      background: #22c55e;
+      background: var(--primary);
       border-radius: 50%;
-      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
+      box-shadow: 0 0 0 3px var(--primary-glow);
       animation: pulse 2s infinite;
     }
 
     @keyframes pulse {
-      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.6); }
-      70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
-      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 var(--primary-glow); }
+      70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(14, 159, 110, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(14, 159, 110, 0); }
     }
 
     /* BOUTON TOGGLE MODE JOUR / NUIT */
@@ -217,10 +283,10 @@
       background: var(--card-bg);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 0.45rem 0.85rem;
+      padding: 0.42rem 0.9rem;
       border-radius: 9999px;
-      font-size: 0.85rem;
-      font-weight: 600;
+      font-size: 0.82rem;
+      font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -231,26 +297,30 @@
 
     .theme-toggle-btn:hover {
       background: var(--card-hover);
-      border-color: var(--primary);
+      border-color: var(--accent);
+      color: var(--accent);
       transform: translateY(-1px);
     }
 
-    /* BARRE DE NAVIGATION (ONGLETS) */
+    /* ==========================================================================
+       BARRE DE NAVIGATION (ONGLETS)
+       ========================================================================== */
     nav.nav-tabs {
-      max-width: 1240px;
+      max-width: 1260px;
       margin: 1.25rem auto 0 auto;
       width: 100%;
       padding: 0 1.5rem;
       display: flex;
       gap: 0.5rem;
       border-bottom: 1px solid var(--border);
+      overflow-x: auto;
     }
 
     .tab-btn {
       background: none;
       border: none;
       padding: 0.85rem 1.35rem;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 600;
       color: var(--text-muted);
       cursor: pointer;
@@ -259,7 +329,9 @@
       display: flex;
       align-items: center;
       gap: 0.55rem;
-      border-radius: 6px 6px 0 0;
+      border-radius: 8px 8px 0 0;
+      white-space: nowrap;
+      transition: all 0.2s ease;
     }
 
     .tab-btn:hover {
@@ -271,10 +343,17 @@
       color: var(--primary);
       border-bottom-color: var(--primary);
       background: var(--card-bg);
+      font-weight: 700;
+    }
+
+    [data-theme="dark"] .tab-btn.active {
+      color: #34D399;
+      border-bottom-color: var(--primary);
+      background: var(--card-bg);
     }
 
     main {
-      max-width: 1240px;
+      max-width: 1260px;
       margin: 1.5rem auto;
       padding: 0 1.5rem;
       flex: 1;
@@ -295,7 +374,58 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* CARTES KPI HAUT DE GAMME */
+    /* ==========================================================================
+       BANNIÈRE ENTREPRISE & FILIGRANE DU CAURI
+       ========================================================================== */
+    .company-banner {
+      background-color: var(--card-bg);
+      background-image: url('assets/isotype_nafa-saas_couleur.svg');
+      background-repeat: no-repeat;
+      background-position: right -30px center;
+      background-size: 170px;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 1.35rem 1.75rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      position: relative;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .company-banner-content h2 {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      letter-spacing: -0.01em;
+    }
+
+    .company-banner-content p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 0.35rem;
+      font-weight: 500;
+    }
+
+    .company-banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      z-index: 2;
+    }
+
+    /* ==========================================================================
+       CARTES KPI HAUT DE GAMME
+       ========================================================================== */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
@@ -341,7 +471,7 @@
     }
 
     .kpi-title {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       font-weight: 700;
@@ -375,7 +505,9 @@
       gap: 0.4rem;
     }
 
-    /* ZONE DE SIMULATEUR */
+    /* ==========================================================================
+       SIMULATEUR & SAISIE COMPTABLE INTELLIGENTE
+       ========================================================================== */
     .simulator-card {
       background: var(--card-bg);
       border: 1px solid var(--border);
@@ -393,10 +525,11 @@
       display: flex;
       align-items: center;
       gap: 0.65rem;
+      color: var(--text);
     }
 
     .simulator-desc {
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       color: var(--text-muted);
       margin-bottom: 1.25rem;
     }
@@ -426,9 +559,9 @@
     }
 
     .btn {
-      background: var(--primary);
-      color: white;
-      border: none;
+      background: linear-gradient(135deg, #0E9F6E 0%, #09734F 100%);
+      color: #FFFFFF;
+      border: 1px solid #09734F;
       padding: 0.85rem 1.75rem;
       border-radius: var(--radius-sm);
       font-size: 0.95rem;
@@ -438,14 +571,15 @@
       align-items: center;
       justify-content: center;
       gap: 0.5rem;
-      box-shadow: var(--shadow-sm);
-      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 2px 6px rgba(14, 159, 110, 0.25);
+      transition: all 0.2s ease;
     }
 
     .btn:hover {
-      background: var(--primary-dark);
+      background: linear-gradient(135deg, #10B981 0%, #0E9F6E 100%);
+      border-color: var(--accent);
       transform: translateY(-1px);
-      box-shadow: var(--shadow);
+      box-shadow: 0 4px 12px rgba(14, 159, 110, 0.35);
     }
 
     .btn:disabled {
@@ -458,14 +592,16 @@
       background: var(--card-bg);
       border: 1px solid var(--border);
       color: var(--text);
+      box-shadow: var(--shadow-sm);
     }
 
     .btn-secondary:hover {
       background: var(--card-hover);
       border-color: var(--primary);
+      color: var(--primary);
     }
 
-    /* CHIPS DE SUGGESTION RAPIDE DU SIMULATEUR */
+    /* Chips de suggestion */
     .quick-chips {
       display: flex;
       align-items: center;
@@ -476,7 +612,7 @@
 
     .quick-chips-label {
       font-size: 0.78rem;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--text-muted);
       text-transform: uppercase;
       letter-spacing: 0.05em;
@@ -486,9 +622,10 @@
       background: var(--border-subtle);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 0.25rem 0.65rem;
+      padding: 0.25rem 0.75rem;
       border-radius: 9999px;
       font-size: 0.8rem;
+      font-weight: 600;
       cursor: pointer;
       transition: all 0.15s ease;
     }
@@ -499,7 +636,9 @@
       color: var(--primary);
     }
 
-    /* CARTE RÉSULTAT DE LA TRANSACTION (AVEC DIAGRAMME DE FLUX) */
+    /* ==========================================================================
+       VISUALISATEUR DU FLUX COMPTABLE (PARTIE DOUBLE SYSCOHADA)
+       ========================================================================== */
     .result-box {
       margin-top: 1.35rem;
       padding: 1.35rem;
@@ -521,14 +660,13 @@
       border-color: var(--danger-border);
     }
 
-    /* VISUALISATEUR PARTIE DOUBLE (DEBIT -> CREDIT) */
     .double-entry-flow {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
       margin: 1rem 0;
-      padding: 1rem;
+      padding: 1.15rem;
       background: var(--card-bg);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
@@ -544,14 +682,14 @@
 
     .flow-tag {
       font-size: 0.72rem;
-      font-weight: 700;
+      font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       margin-bottom: 0.25rem;
     }
 
     .flow-account {
-      font-size: 1.05rem;
+      font-size: 1.1rem;
       font-weight: 800;
       color: var(--text);
     }
@@ -565,13 +703,13 @@
     }
 
     .flow-amount-pill {
-      background: var(--flow-arrow);
-      color: white;
-      font-size: 0.85rem;
+      background: linear-gradient(135deg, #0E9F6E 0%, #09734F 100%);
+      color: #FFFFFF;
+      font-size: 0.88rem;
       font-weight: 800;
-      padding: 0.25rem 0.75rem;
+      padding: 0.3rem 0.85rem;
       border-radius: 9999px;
-      box-shadow: var(--shadow-sm);
+      box-shadow: 0 2px 4px rgba(14, 159, 110, 0.25);
       white-space: nowrap;
     }
 
@@ -579,7 +717,7 @@
       width: 100%;
       height: 2px;
       background: var(--flow-arrow);
-      margin-top: 0.4rem;
+      margin-top: 0.45rem;
       position: relative;
     }
 
@@ -615,7 +753,9 @@
       transition: width 0.4s ease;
     }
 
-    /* BADGES */
+    /* ==========================================================================
+       BADGES & COMPOSANTS VISUELS
+       ========================================================================== */
     .badge {
       display: inline-flex;
       align-items: center;
@@ -624,14 +764,19 @@
       border-radius: 9999px;
       font-size: 0.75rem;
       font-weight: 700;
+      white-space: nowrap;
     }
 
     .badge-success { background: var(--success-bg); color: var(--success); border: 1px solid var(--success-border); }
-    .badge-warning { background: var(--warning-bg); color: var(--warning); border: 1px solid var(--warning-border); }
+    .badge-warning { background: var(--warning-bg); color: var(--accent-dark); border: 1px solid var(--warning-border); }
     .badge-danger  { background: var(--danger-bg);  color: var(--danger);  border: 1px solid var(--danger-border); }
     .badge-info    { background: var(--info-bg);    color: var(--info);    border: 1px solid var(--info-border); }
+    .badge-primary { background: var(--primary-light); color: var(--primary); border: 1px solid var(--primary); }
+    .badge-gold    { background: var(--accent-light); color: var(--accent-dark); border: 1px solid var(--accent); }
 
-    /* TABLEAUX STYLISÉS */
+    /* ==========================================================================
+       TABLEAUX STYLISÉS & GRILLES
+       ========================================================================== */
     .table-container {
       background: var(--card-bg);
       border: 1px solid var(--border);
@@ -680,7 +825,6 @@
       font-weight: 700;
     }
 
-    /* FILTRE & RECHERCHE DE TABLEAU */
     .table-toolbar {
       display: flex;
       justify-content: space-between;
@@ -705,7 +849,7 @@
       border-color: var(--primary);
     }
 
-    /* GRILLE MESSAGES TYPES */
+    /* Grille de messages types */
     .message-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
@@ -748,7 +892,7 @@
       color: var(--text-muted);
     }
 
-    /* BANNIÈRE ÉQUILIBRE BALANCE */
+    /* Bannière équilibre balance */
     .balance-banner {
       padding: 1.15rem 1.5rem;
       border-radius: var(--radius);
@@ -773,7 +917,7 @@
       border: 1px solid var(--danger-border);
     }
 
-    /* COMPTE DE RÉSULTAT HERO */
+    /* Compte de résultat HERO */
     .income-hero {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -792,7 +936,6 @@
       justify-content: space-between;
     }
 
-    /* PROGRESS BAR CHARGES VS PRODUITS */
     .income-progress-container {
       background: var(--card-bg);
       border: 1px solid var(--border);
@@ -816,128 +959,7 @@
       transition: width 0.4s ease;
     }
 
-    /* PIED DE PAGE */
-    footer {
-      background: var(--card-bg);
-      border-top: 1px solid var(--border);
-      padding: 1.25rem 1.5rem;
-      text-align: center;
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      margin-top: auto;
-    }
-
-    /* RESPONSIVE */
-    @media (max-width: 768px) {
-      .header-container {
-        flex-direction: column;
-        align-items: flex-start;
-      }
-      .header-controls {
-        width: 100%;
-        justify-content: space-between;
-      }
-      .tab-btn {
-        padding: 0.65rem 0.85rem;
-        font-size: 0.85rem;
-      }
-      .simulator-form {
-        flex-direction: column;
-      }
-      .btn {
-        width: 100%;
-      }
-      .double-entry-flow {
-        flex-direction: column;
-        align-items: stretch;
-      }
-      .flow-arrow-container {
-        margin: 0.5rem 0;
-      }
-      .flow-arrow-line {
-        display: none;
-      }
-    }
-
-    /* BANNIÈRE DE BIENVENUE & STATUT FISCAL DASHBOARD */
-    .company-banner {
-      background: linear-gradient(135deg, rgba(15, 118, 110, 0.08) 0%, rgba(37, 99, 235, 0.06) 100%);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.25rem 1.5rem;
-      margin-bottom: 1.5rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 1rem;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .company-banner-content h2 {
-      font-size: 1.25rem;
-      font-weight: 800;
-      color: var(--text);
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .company-banner-content p {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      margin-top: 0.25rem;
-    }
-
-    .company-banner-actions {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-    }
-
-    /* JAUGE DE RÉPARTITION PRODUITS VS CHARGES */
-    .ratio-bar-container {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1rem 1.25rem;
-      margin-bottom: 1.75rem;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .ratio-bar-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 0.65rem;
-      font-size: 0.82rem;
-      font-weight: 700;
-    }
-
-    .ratio-bar-track {
-      height: 12px;
-      border-radius: 9999px;
-      background: var(--border);
-      overflow: hidden;
-      display: flex;
-      position: relative;
-    }
-
-    .ratio-segment-revenues {
-      background: #10b981;
-      height: 100%;
-      transition: width 0.4s ease;
-    }
-
-    .ratio-segment-expenses {
-      background: #ef4444;
-      height: 100%;
-      transition: width 0.4s ease;
-    }
-
-    /* ESPACE MON ENTREPRISE & FORMULAIRE */
+    /* Formulaire Entreprise & TVA */
     .company-settings-card {
       background: var(--card-bg);
       border: 1px solid var(--border);
@@ -945,18 +967,6 @@
       padding: 2rem;
       box-shadow: var(--shadow);
       margin-bottom: 2rem;
-    }
-
-    .form-section-title {
-      font-size: 1.1rem;
-      font-weight: 800;
-      color: var(--text);
-      margin-bottom: 0.5rem;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      border-bottom: 1px solid var(--border-subtle);
-      padding-bottom: 0.65rem;
     }
 
     .form-grid {
@@ -969,34 +979,43 @@
     .form-group {
       display: flex;
       flex-direction: column;
-      gap: 0.45rem;
+      gap: 0.4rem;
     }
 
     .form-group label {
-      font-size: 0.82rem;
+      font-size: 0.85rem;
       font-weight: 700;
       color: var(--text);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
     }
 
     .form-control {
-      background: var(--input-bg);
+      padding: 0.75rem 1rem;
       border: 1px solid var(--border);
-      color: var(--text);
-      padding: 0.75rem 0.95rem;
       border-radius: var(--radius-sm);
+      background: var(--input-bg);
+      color: var(--text);
       font-size: 0.95rem;
-      outline: none;
-      transition: all 0.2s ease;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .form-control:focus {
+      outline: none;
       border-color: var(--primary);
       box-shadow: 0 0 0 3px var(--primary-glow);
     }
 
-    /* CARTES D'OPTIONS RÉGIME TVA */
+    .form-section-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
     .regime-options-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -1007,7 +1026,7 @@
     .regime-card {
       border: 2px solid var(--border);
       border-radius: var(--radius);
-      padding: 1.25rem;
+      padding: 1.35rem;
       background: var(--card-bg);
       cursor: pointer;
       transition: all 0.25s ease;
@@ -1047,7 +1066,6 @@
       line-height: 1.4;
     }
 
-    /* BOÎTE STATS TVA */
     .vat-summary-box {
       background: var(--input-bg);
       border: 1px solid var(--border);
@@ -1062,7 +1080,7 @@
       gap: 1rem;
     }
 
-    /* TOAST DE NOTIFICATION */
+    /* Toast */
     .toast-container {
       position: fixed;
       bottom: 2rem;
@@ -1095,71 +1113,117 @@
       from { transform: translateX(100%); opacity: 0; }
       to { transform: translateX(0); opacity: 1; }
     }
+
+    /* ==========================================================================
+       PIED DE PAGE OFFICIEL XIDMATECH SAS
+       ========================================================================== */
+    footer {
+      background: var(--card-bg);
+      border-top: 1px solid var(--border);
+      padding: 1.5rem 1.5rem;
+      margin-top: auto;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .footer-container {
+      max-width: 1260px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .footer-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .footer-logo {
+      height: 22px;
+      width: auto;
+      display: block;
+    }
+
+    .footer-center {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+      .header-container {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .header-controls {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .tab-btn {
+        padding: 0.65rem 0.85rem;
+        font-size: 0.85rem;
+      }
+      .simulator-form {
+        flex-direction: column;
+      }
+      .btn {
+        width: 100%;
+      }
+      .double-entry-flow {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .flow-arrow-container {
+        margin: 0.5rem 0;
+      }
+      .flow-arrow-line {
+        display: none;
+      }
+      .footer-container {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
   </style>
 </head>
 <body>
 
-  <!-- EN-TÊTE FIXE AVEC CONTROLES & THÈME -->
+  <!-- ==========================================================================
+       EN-TÊTE FIXE AVEC LOGO OFFICIEL NAFA SAAS & CONTRÔLES
+       ========================================================================== -->
   <header>
     <div class="header-container">
-      <div class="brand" onclick="switchTab('dashboard')">
-        <div class="brand-logo" title="NAFA SaaS - Comptabilité SYSCOHADA">
-          <svg width="44" height="44" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="nafaBg" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#0f766e"/>
-                <stop offset="100%" stop-color="#042f2e"/>
-              </linearGradient>
-              <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#fde047"/>
-                <stop offset="50%" stop-color="#f59e0b"/>
-                <stop offset="100%" stop-color="#d97706"/>
-              </linearGradient>
-              <linearGradient id="emeraldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#34d399"/>
-                <stop offset="100%" stop-color="#059669"/>
-              </linearGradient>
-              <filter id="nafaGlow" x="-20%" y="-20%" width="140%" height="140%">
-                <feDropShadow dx="0" dy="1.5" stdDeviation="1.5" flood-color="#000" flood-opacity="0.3"/>
-              </filter>
-            </defs>
-            <rect width="48" height="48" rx="12" fill="url(#nafaBg)"/>
-            <rect x="0.75" y="0.75" width="46.5" height="46.5" rx="11.25" stroke="#2dd4bf" stroke-opacity="0.3" stroke-width="1.5"/>
-            <!-- Piliers N Débit / Crédit -->
-            <path d="M11 35V13C11 11.9 11.9 11 13 11C14.1 11 15 11.9 15 13V35C15 36.1 14.1 37 13 37C11.9 37 11 36.1 11 35Z" fill="#ffffff" filter="url(#nafaGlow)"/>
-            <path d="M33 35V13C33 11.9 33.9 11 35 11C36.1 11 37 11.9 37 13V35C37 36.1 36.1 37 35 37C33.9 37 33 36.1 33 35Z" fill="#ffffff" filter="url(#nafaGlow)"/>
-            <!-- Flèche de croissance -->
-            <path d="M13.5 13L34.5 35" stroke="url(#emeraldGrad)" stroke-width="4.5" stroke-linecap="round"/>
-            <!-- Cauri d'Or central -->
-            <g transform="translate(24, 24)" filter="url(#nafaGlow)">
-              <ellipse cx="0" cy="0" rx="6.5" ry="8.5" fill="url(#goldGrad)" transform="rotate(-15)"/>
-              <path d="M-0.6 -5.5C-0.1 -2 -0.1 2 -0.6 5.5C0.8 5.5 1.3 2 1.1 -5.5Z" fill="#78350f" transform="rotate(-15)"/>
-              <circle cx="-2.2" cy="-2.5" r="0.7" fill="#fef3c7" transform="rotate(-15)"/>
-              <circle cx="-2.5" cy="0" r="0.7" fill="#fef3c7" transform="rotate(-15)"/>
-              <circle cx="-2.2" cy="2.5" r="0.7" fill="#fef3c7" transform="rotate(-15)"/>
-              <circle cx="2.2" cy="-2.5" r="0.7" fill="#fef3c7" transform="rotate(-15)"/>
-              <circle cx="2.5" cy="0" r="0.7" fill="#fef3c7" transform="rotate(-15)"/>
-              <circle cx="2.2" cy="2.5" r="0.7" fill="#fef3c7" transform="rotate(-15)"/>
-            </g>
-          </svg>
-        </div>
-        <div class="brand-title">
-          <h1>NAFA <span class="brand-saas-badge">SaaS</span></h1>
-          <p id="header-company-subtitle">Comptabilité SYSCOHADA Révisé • Boutique Dakar SARL</p>
+      
+      <!-- LOGO OFFICIEL NAFA SAAS (VECTORIEL SVG OFFICIEL SUR FOND CLAIR / SOMBRE) -->
+      <div class="brand" onclick="switchTab('dashboard')" title="NAFA SaaS - Accueil Tableau de Bord">
+        <img src="assets/nafa-saas_horizontal_sur-fond-clair.svg" alt="NAFA SaaS - Comptabilité SYSCOHADA" class="brand-logo-img logo-light" />
+        <img src="assets/nafa-saas_horizontal_sur-fond-sombre.svg" alt="NAFA SaaS - Comptabilité SYSCOHADA" class="brand-logo-img logo-dark" />
+        
+        <div class="brand-divider"></div>
+        
+        <div class="brand-meta">
+          <span class="brand-pill-ohada">★ SYSCOHADA RÉVISÉ</span>
+          <p id="header-company-subtitle">Boutique Dakar SARL</p>
         </div>
       </div>
 
+      <!-- CONTRÔLES D'ENTREPRISE & TOGGLE THÈME -->
       <div class="header-controls">
         <div class="company-pill" onclick="switchTab('company')" style="cursor:pointer;" title="Cliquez pour configurer l'entreprise et la TVA">
-          <div class="live-dot" title="Système opérationnel"></div>
+          <div class="live-dot" title="Moteur Comptable Déterministe Actif"></div>
           <span id="header-company-country">🇸🇳 Sénégal</span>
           <span>•</span>
           <span id="header-company-currency">FCFA</span>
-          <span id="header-tva-badge" class="badge badge-info" style="font-size:0.7rem; padding:0.15rem 0.5rem; cursor:pointer;">Non-assujetti TVA</span>
+          <span id="header-tva-badge" class="badge badge-success" style="font-size:0.7rem; padding:0.15rem 0.5rem; cursor:pointer;">Non-assujetti TVA</span>
           <span id="auto-refresh-indicator" style="font-size: 0.75rem; color: var(--primary);" title="Cliquer pour actualiser" onclick="event.stopPropagation(); loadDashboard()">⏱ 30s</span>
         </div>
 
-        <!-- TOGGLE MODE JOUR / NUIT -->
+        <!-- BOUTON TOGGLE MODE JOUR / NUIT -->
         <button id="theme-toggle-btn" class="theme-toggle-btn" onclick="toggleTheme()" title="Basculer le mode Nuit / Jour">
           <span id="theme-icon">🌙</span>
           <span id="theme-label" style="font-size:0.8rem;">Mode Nuit</span>
@@ -1168,7 +1232,9 @@
     </div>
   </header>
 
-  <!-- ONGLETS DE NAVIGATION -->
+  <!-- ==========================================================================
+       ONGLETS DE NAVIGATION
+       ========================================================================== -->
   <nav class="nav-tabs">
     <button class="tab-btn active" onclick="switchTab('dashboard')">📊 Tableau de bord</button>
     <button class="tab-btn" onclick="switchTab('messages')">💬 Messages rapides</button>
@@ -1178,19 +1244,19 @@
   </nav>
 
   <main>
-    <!-- ========================================== -->
-    <!-- ONGLET 1 : TABLEAU DE BORD AMÉLIORÉ       -->
-    <!-- ========================================== -->
+    <!-- ==========================================================================
+         ONGLET 1 : TABLEAU DE BORD AMÉLIORÉ
+         ========================================================================== -->
     <div id="tab-dashboard" class="tab-content active">
       
-      <!-- Bannière d'Accueil & Régime Fiscal -->
+      <!-- BANNIÈRE D'ACCUEIL AVEC FILIGRANE CAURI & RÉGIME FISCAL -->
       <div class="company-banner">
         <div class="company-banner-content">
           <h2>
             <span id="banner-company-name">Boutique Dakar SARL</span>
             <span id="banner-tva-badge" class="badge badge-success" style="font-size:0.75rem;">Régime : Non-assujetti (Franchise)</span>
           </h2>
-          <p id="banner-company-details">🇸🇳 Sénégal • Devise : FCFA • Dirigeant : Ibrahima Sow</p>
+          <p id="banner-company-details">🇸🇳 Sénégal • Devise : FCFA • Dirigeant : Ibrahima Sow • SYSCOHADA Révisé</p>
         </div>
         <div class="company-banner-actions">
           <button class="btn btn-secondary" onclick="switchTab('company')" style="font-size:0.85rem; padding:0.5rem 1rem;">
@@ -1202,10 +1268,10 @@
         </div>
       </div>
 
-      <!-- Grille de 8 KPIs Enrichis -->
+      <!-- GRILLE DE 8 KPIS ENRICHIS CHARTE GRAPHIQUE -->
       <div class="kpi-grid">
-        <!-- 1. Caisse -->
-        <div class="kpi-card" style="--kpi-color: #0f766e;">
+        <!-- 1. Caisse Espèces -->
+        <div class="kpi-card" style="--kpi-color: #0E9F6E;">
           <div class="kpi-header">
             <span class="kpi-title">Caisse Espèces (571)</span>
             <div class="kpi-icon" style="background:var(--primary-light); color:var(--primary);">💵</div>
@@ -1215,7 +1281,7 @@
         </div>
 
         <!-- 2. Banque & Wave -->
-        <div class="kpi-card" style="--kpi-color: #2563eb;">
+        <div class="kpi-card" style="--kpi-color: #00897B;">
           <div class="kpi-header">
             <span class="kpi-title">Banque & Mobile (521)</span>
             <div class="kpi-icon" style="background:var(--info-bg); color:var(--info);">🏦</div>
@@ -1225,17 +1291,17 @@
         </div>
 
         <!-- 3. Chiffre d'Affaires -->
-        <div class="kpi-card" style="--kpi-color: #10b981;">
+        <div class="kpi-card" style="--kpi-color: #D4AF37;">
           <div class="kpi-header">
             <span class="kpi-title">Chiffre d'Affaires</span>
-            <div class="kpi-icon" style="background:var(--success-bg); color:var(--success);">📈</div>
+            <div class="kpi-icon" style="background:var(--warning-bg); color:var(--accent-dark);">📈</div>
           </div>
           <div class="kpi-value" id="kpi-revenus">0 FCFA</div>
-          <div class="kpi-sub">Total ventes & services (Cl. 7)</div>
+          <div class="kpi-sub">Total ventes & prestations (Cl. 7)</div>
         </div>
 
-        <!-- 4. Charges -->
-        <div class="kpi-card" style="--kpi-color: #dc2626;">
+        <!-- 4. Charges d'Exploitation -->
+        <div class="kpi-card" style="--kpi-color: #C62828;">
           <div class="kpi-header">
             <span class="kpi-title">Charges d'Exploitation</span>
             <div class="kpi-icon" style="background:var(--danger-bg); color:var(--danger);">📉</div>
@@ -1245,67 +1311,71 @@
         </div>
 
         <!-- 5. Résultat Net -->
-        <div class="kpi-card" style="--kpi-color: #f59e0b;">
+        <div class="kpi-card" style="--kpi-color: #0E9F6E;">
           <div class="kpi-header">
             <span class="kpi-title">Résultat Net</span>
-            <div class="kpi-icon" id="kpi-resultat-icon" style="background:var(--warning-bg); color:var(--warning);">⚖️</div>
+            <div class="kpi-icon" style="background:var(--primary-light); color:var(--primary);">⚖️</div>
           </div>
           <div class="kpi-value" id="kpi-resultat">0 FCFA</div>
-          <div class="kpi-sub" id="kpi-resultat-sub">Produits - Charges</div>
+          <div class="kpi-sub" id="kpi-resultat-sub">🟢 Bénéfice d'exploitation</div>
         </div>
 
-        <!-- 6. Immobilisations / Patrimoine -->
-        <div class="kpi-card" style="--kpi-color: #8b5cf6;">
+        <!-- 6. Immobilisations & Matériel -->
+        <div class="kpi-card" style="--kpi-color: #D4AF37;">
           <div class="kpi-header">
             <span class="kpi-title">Immobilisations (Cl. 2)</span>
-            <div class="kpi-icon" style="background:rgba(139, 92, 246, 0.15); color:#8b5cf6;">🏛️</div>
+            <div class="kpi-icon" style="background:var(--warning-bg); color:var(--accent-dark);">🏢</div>
           </div>
           <div class="kpi-value" id="kpi-immo">0 FCFA</div>
-          <div class="kpi-sub">Matériel, mobilier & informatique</div>
+          <div class="kpi-sub">Matériel, outillage, transport</div>
         </div>
 
-        <!-- 7. Créances Clients -->
-        <div class="kpi-card" style="--kpi-color: #06b6d4;">
+        <!-- 7. Créances & Dettes -->
+        <div class="kpi-card" style="--kpi-color: #00897B;">
           <div class="kpi-header">
             <span class="kpi-title">Créances Clients (411)</span>
-            <div class="kpi-icon" style="background:rgba(6, 182, 212, 0.15); color:#06b6d4;">🤝</div>
+            <div class="kpi-icon" style="background:var(--info-bg); color:var(--info);">🤝</div>
           </div>
           <div class="kpi-value" id="kpi-clients">0 FCFA</div>
-          <div class="kpi-sub" id="kpi-dettes-sub">Dettes fournisseurs : 0 FCFA</div>
+          <div class="kpi-sub" id="kpi-dettes-sub">Dettes fournisseurs (401) : 0 FCFA</div>
         </div>
 
-        <!-- 8. Fiscalité & TVA -->
-        <div class="kpi-card" style="--kpi-color: #e11d48;" id="kpi-tva-card">
+        <!-- 8. Régime Fiscal TVA -->
+        <div class="kpi-card" style="--kpi-color: #0E9F6E;">
           <div class="kpi-header">
             <span class="kpi-title">Régime Fiscal TVA</span>
-            <div class="kpi-icon" style="background:rgba(225, 29, 72, 0.15); color:#e11d48;">🧾</div>
+            <div class="kpi-icon" style="background:var(--primary-light); color:var(--primary);">🧾</div>
           </div>
-          <div class="kpi-value" id="kpi-tva-status" style="font-size:1.15rem;">Franchise (0%)</div>
-          <div class="kpi-sub" id="kpi-tva-sub">Exonéré de déclaration TVA</div>
+          <div class="kpi-value" id="kpi-tva-status" style="font-size:1.35rem; color:var(--primary);">Franchise (0%)</div>
+          <div class="kpi-sub" id="kpi-tva-sub">Exonéré de déclaration de TVA</div>
         </div>
       </div>
 
-      <!-- Jauge Visuelle de Répartition des Flux -->
-      <div class="ratio-bar-container">
-        <div class="ratio-bar-header">
-          <span>Structure du Résultat : <strong id="ratio-revenues-label">Produits (0%)</strong> vs <strong id="ratio-expenses-label">Charges (0%)</strong></span>
-          <span id="ratio-margin-badge" class="badge badge-info">Marge Nette : 0%</span>
+      <!-- JAUGE VISUELLE DE RENTABILITÉ & RÉPARTITION -->
+      <div class="income-progress-container">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+          <span style="font-size:0.85rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted);">
+            Équilibre Produits vs Charges
+          </span>
+          <span id="ratio-margin-badge" class="badge badge-success">Marge Nette : 0%</span>
         </div>
-        <div class="ratio-bar-track">
-          <div id="ratio-bar-revenues" class="ratio-segment-revenues" style="width: 50%;"></div>
-          <div id="ratio-bar-expenses" class="ratio-segment-expenses" style="width: 50%;"></div>
+        <div class="income-bar-track">
+          <div id="ratio-bar-revenues" class="income-bar-fill" style="width: 50%; background: var(--primary);" title="Produits"></div>
+          <div id="ratio-bar-expenses" class="income-bar-fill" style="width: 50%; background: var(--danger);" title="Charges"></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:0.8rem; font-weight:700;">
+          <span id="ratio-revenues-label" style="color:var(--primary);">Produits (50%)</span>
+          <span id="ratio-expenses-label" style="color:var(--danger);">Charges (50%)</span>
         </div>
       </div>
 
-      <!-- Simulateur Intelligent de Langage Naturel -->
+      <!-- ZONE DE SAISIE RAPIDE (SIMULATEUR COMPTABLE) -->
       <div class="simulator-card">
         <div class="simulator-title">
-          <span>⚡ Simulateur de saisie en langage naturel</span>
-          <span class="badge badge-success">Partie double déterministe</span>
+          <span>⚡ Saisie Comptable Intelligente (IA & Règles Déterministes)</span>
         </div>
         <p class="simulator-desc">
-          Saisissez votre transaction en français courant tel qu'envoyé sur WhatsApp (ex: <em>« Vendu pagnes 45000 cash »</em>).
-          L'architecture <strong>« L'IA traduit, le code calcule »</strong> équilibre immédiatement vos comptes selon le plan SYSCOHADA révisé.
+          Saisissez une transaction en langage naturel (ex: vente, achat, loyer, carburant, salaire, retrait...). Le moteur déterministe applique les règles strictes SYSCOHADA.
         </p>
 
         <form class="simulator-form" onsubmit="handleSendMessage(event)">
@@ -1313,9 +1383,9 @@
             type="text" 
             id="message-input" 
             class="simulator-input" 
-            placeholder="Ex : Vendu pagnes 45000 cash, Achat ordinateur 250000, Frais Wave 1500, Apport capital 500k..." 
-            required 
+            placeholder="Ex : Vendu 3 pagnes à 45000 FCFA cash ce matin..." 
             autocomplete="off"
+            required
           />
           <button type="submit" class="btn" id="btn-submit">
             <span>Enregistrer l'écriture</span>
@@ -1323,34 +1393,27 @@
           </button>
         </form>
 
-        <!-- Chips d'exemples rapides cliquables -->
+        <!-- CHIPS D'EXEMPLES RAPIDES -->
         <div class="quick-chips">
           <span class="quick-chips-label">Exemples rapides :</span>
-          <button type="button" class="chip-btn" onclick="fillSimulator('Vendu pagnes 45000 cash')">🛍️ Vente 45k</button>
-          <button type="button" class="chip-btn" onclick="fillSimulator('Acheté riz et huile au marché 80000')">🍚 Achat riz 80k</button>
-          <button type="button" class="chip-btn" onclick="fillSimulator('Achat ordinateur portable 250000 cash')">💻 Achat PC 250k</button>
-          <button type="button" class="chip-btn" onclick="fillSimulator('Achat moto livraison 650000 virement')">🛵 Moto 650k</button>
-          <button type="button" class="chip-btn" onclick="fillSimulator('Retrait banque pour alimenter caisse 100000')">🏦 Banque vers Caisse 100k</button>
-          <button type="button" class="chip-btn" onclick="fillSimulator('Frais de retrait wave 1500')">📲 Frais Wave 1500</button>
-          <button type="button" class="chip-btn" onclick="fillSimulator('Publicite facebook 15000')">📢 Pub Facebook 15k</button>
-          <button type="button" class="chip-btn" onclick="fillSimulator('Honoraires comptable 50000')">⚖️ Honoraires 50k</button>
-          <button type="button" class="chip-btn" onclick="fillSimulator('Apport de capital 500000 cash')">💼 Capital 500k</button>
-          <button type="button" class="chip-btn" onclick="fillSimulator('Patente annuelle 60000')">🧾 Patente 60k</button>
+          <button type="button" class="chip-btn" onclick="fillSimulator('Vendu pagnes 45000 cash')">👗 Vente pagnes 45k</button>
+          <button type="button" class="chip-btn" onclick="fillSimulator('Acheté riz et huile 80000')">🍚 Achat riz/huile 80k</button>
+          <button type="button" class="chip-btn" onclick="fillSimulator('Loyer boutique 75000')">🏠 Loyer 75k</button>
+          <button type="button" class="chip-btn" onclick="fillSimulator('Salaire employé Ibrahima 100000')">👨‍💼 Salaire 100k</button>
+          <button type="button" class="chip-btn" onclick="fillSimulator('Achat ordinateur portable 250000 cash')">💻 Ordinateur 250k</button>
+          <button type="button" class="chip-btn" onclick="fillSimulator('Retrait banque pour alimenter caisse 100000')">🔄 Virement interne 100k</button>
         </div>
 
-        <!-- Boîte de Résultat avec Visualisation de Flux Comptable -->
+        <!-- BOÎTE RÉSULTAT AVEC DIAGRAMME DE FLUX PARTIE DOUBLE -->
         <div id="result-box" class="result-box"></div>
       </div>
 
-      <!-- Écritures Récentes du Journal -->
+      <!-- DERNIÈRES ÉCRITURES ENREGISTRÉES -->
       <div style="margin-top: 2rem;">
-        <div class="table-toolbar">
-          <div>
-            <h2 style="font-size: 1.15rem; font-weight: 800;">Dernières écritures comptables</h2>
-            <p style="color:var(--text-muted); font-size: 0.82rem;">Flux temps réel validé en partie double</p>
-          </div>
-          <button class="btn btn-secondary" style="font-size:0.85rem; padding:0.5rem 1rem;" onclick="switchTab('entries')">
-            Voir tout le journal ➔
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:0.5rem;">
+          <h3 style="font-size:1.1rem; font-weight:800;">Dernières opérations comptables validées</h3>
+          <button class="btn btn-secondary" onclick="switchTab('entries')" style="font-size:0.8rem; padding:0.4rem 0.85rem;">
+            Voir le journal complet ➔
           </button>
         </div>
 
@@ -1359,102 +1422,181 @@
             <thead>
               <tr>
                 <th>Date</th>
-                <th>Description</th>
+                <th>Libellé / Transaction</th>
                 <th>Type</th>
                 <th class="num-col">Montant</th>
-                <th>Compte Débit (Emploi)</th>
-                <th>Compte Crédit (Ressource)</th>
+                <th>Débit (Emploi)</th>
+                <th>Crédit (Ressource)</th>
                 <th>Confiance</th>
               </tr>
             </thead>
             <tbody id="recent-entries-tbody">
-              <tr><td colspan="7" style="text-align:center; color:var(--text-muted);">Chargement des écritures...</td></tr>
+              <tr>
+                <td colspan="7" style="text-align:center; color:var(--text-muted); padding:2rem;">
+                  Chargement des écritures en cours...
+                </td>
+              </tr>
             </tbody>
           </table>
         </div>
       </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- ONGLET 2 : MESSAGES RAPIDES & JEUX DE TEST -->
-    <!-- ========================================== -->
+    <!-- ==========================================================================
+         ONGLET 2 : MESSAGES RAPIDES & JEUX DE TESTS ÉTENDUS
+         ========================================================================== -->
     <div id="tab-messages" class="tab-content">
-      <div class="table-toolbar">
-        <div>
-          <h2 style="font-size: 1.25rem; font-weight: 800;">Jeux de tests - Messages SYSCOHADA</h2>
-          <p style="color: var(--text-muted); font-size: 0.9rem;">
-            Cliquez sur un message type pour l'analyser et l'enregistrer directement en partie double.
-          </p>
+      <div class="simulator-card">
+        <div class="simulator-title">
+          <span>🧪 Bibliothèque de Tests & Transactions Types TPE/PME</span>
         </div>
-        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-          <input type="text" id="filter-messages-input" class="search-box" placeholder="🔍 Filtrer les messages..." oninput="filterTestMessages()">
-        </div>
-      </div>
+        <p class="simulator-desc">
+          Cliquez sur une transaction pour l'exécuter instantanément dans le moteur comptable SYSCOHADA.
+        </p>
 
-      <div class="message-grid" id="test-messages-container"></div>
-    </div>
-
-    <!-- ========================================== -->
-    <!-- ONGLET 3 : JOURNAL COMPLET DES ÉCRITURES   -->
-    <!-- ========================================== -->
-    <div id="tab-entries" class="tab-content">
-      <div class="table-toolbar">
-        <div>
-          <h2 style="font-size: 1.25rem; font-weight: 800;">Grand Livre & Journal des écritures</h2>
-          <p style="color: var(--text-muted); font-size: 0.85rem;" id="entries-count-text">Toutes les écritures enregistrées en partie double</p>
-        </div>
-        <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
-          <input type="text" id="search-entries-input" class="search-box" placeholder="🔍 Rechercher (compte, libellé)..." oninput="filterEntriesTable()">
-          <button class="btn btn-secondary" onclick="loadEntries()">🔄 Actualiser</button>
-        </div>
-      </div>
-
-      <div class="table-container">
-        <table>
-          <thead>
-            <tr>
-              <th>ID / Date</th>
-              <th>Description / Libellé</th>
-              <th>Type</th>
-              <th class="num-col">Montant</th>
-              <th>Compte Débit</th>
-              <th>Compte Crédit</th>
-              <th>Confiance</th>
-              <th>Source</th>
-            </tr>
-          </thead>
-          <tbody id="all-entries-tbody">
-            <tr><td colspan="8" style="text-align:center; color:var(--text-muted);">Chargement...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- ========================================== -->
-    <!-- ONGLET 4 : RAPPORTS & BILAN FINANCIER     -->
-    <!-- ========================================== -->
-    <div id="tab-reports" class="tab-content">
-      <!-- Balance générale -->
-      <div style="margin-bottom: 2.5rem;">
         <div class="table-toolbar">
-          <div>
-            <h2 style="font-size: 1.25rem; font-weight: 800;">Balance Générale des Comptes</h2>
-            <p style="color: var(--text-muted); font-size: 0.85rem;">Plan comptable SYSCOHADA révisé (15 comptes du MVP)</p>
-          </div>
-          <button class="btn btn-secondary" onclick="loadReports()">🔄 Actualiser</button>
+          <input 
+            type="text" 
+            id="filter-messages-input" 
+            class="search-box" 
+            placeholder="Filtrer les messages tests..." 
+            oninput="filterTestMessages()"
+          />
+          <span style="font-size:0.85rem; color:var(--text-muted);">
+            35+ scénarios réels TPE/PME couverts
+          </span>
         </div>
 
-        <div id="balance-status-banner" class="balance-banner balanced">
-          <span>⚖️ Statut : Balance Équilibrée</span>
-          <span id="balance-totals-badge">Total Débit = Total Crédit</span>
+        <div class="message-grid" id="test-messages-container"></div>
+      </div>
+    </div>
+
+    <!-- ==========================================================================
+         ONGLET 3 : JOURNAL COMPLET DES ÉCRITURES
+         ========================================================================== -->
+    <div id="tab-entries" class="tab-content">
+      <div class="simulator-card">
+        <div class="simulator-title">
+          <span>📑 Journal Général des Écritures Comptables</span>
+        </div>
+        <p class="simulator-desc" id="entries-count-text">
+          Chargement du journal des écritures...
+        </p>
+
+        <div class="table-toolbar">
+          <input 
+            type="text" 
+            id="search-entries-input" 
+            class="search-box" 
+            placeholder="Rechercher par libellé, compte, type..." 
+            oninput="filterEntriesTable()"
+          />
+          <button class="btn btn-secondary" onclick="loadEntries()" style="font-size:0.85rem; padding:0.5rem 0.85rem;">
+            🔄 Actualiser le journal
+          </button>
         </div>
 
         <div class="table-container">
           <table>
             <thead>
               <tr>
-                <th>Code</th>
-                <th>Intitulé du compte SYSCOHADA</th>
+                <th>Date / ID</th>
+                <th>Libellé de l'opération</th>
+                <th>Type</th>
+                <th class="num-col">Montant</th>
+                <th>Débit (Compte)</th>
+                <th>Crédit (Compte)</th>
+                <th>Confiance</th>
+                <th>Source</th>
+              </tr>
+            </thead>
+            <tbody id="all-entries-tbody">
+              <tr>
+                <td colspan="8" style="text-align:center; color:var(--text-muted); padding:2rem;">
+                  Chargement...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==========================================================================
+         ONGLET 4 : RAPPORTS FINANCIERS (BALANCE & RÉSULTAT)
+         ========================================================================== -->
+    <div id="tab-reports" class="tab-content">
+      
+      <!-- STATUT DE LA BALANCE -->
+      <div id="balance-status-banner" class="balance-banner balanced">
+        <span>Vérification de l'équilibre comptable...</span>
+      </div>
+
+      <!-- COMPTE DE RÉSULTAT HERO -->
+      <div class="income-hero">
+        <div class="income-hero-card" style="border-top: 4px solid var(--primary);">
+          <span style="font-size:0.8rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Total Produits (Cl. 7)</span>
+          <div id="hero-revenues" style="font-size:1.85rem; font-weight:800; color:var(--primary); margin:0.4rem 0;">0 FCFA</div>
+          <span style="font-size:0.8rem; color:var(--text-muted);">Ventes de marchandises & prestations</span>
+        </div>
+
+        <div class="income-hero-card" style="border-top: 4px solid var(--danger);">
+          <span style="font-size:0.8rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Total Charges (Cl. 6)</span>
+          <div id="hero-expenses" style="font-size:1.85rem; font-weight:800; color:var(--danger); margin:0.4rem 0;">0 FCFA</div>
+          <span style="font-size:0.8rem; color:var(--text-muted);">Achats, loyers, salaires, services</span>
+        </div>
+
+        <div class="income-hero-card" style="border-top: 4px solid var(--accent);">
+          <span style="font-size:0.8rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Résultat d'Exploitation</span>
+          <div id="hero-net-profit" style="font-size:1.85rem; font-weight:800; color:var(--text); margin:0.4rem 0;">0 FCFA</div>
+          <span id="hero-net-margin" style="font-size:0.8rem; font-weight:700; color:var(--primary);">🟢 Équilibre</span>
+        </div>
+      </div>
+
+      <!-- DÉTAILS DU COMPTE DE RÉSULTAT (PRODUITS & CHARGES) -->
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap:1.5rem; margin-bottom:2rem;">
+        <!-- Produits -->
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th colspan="2" style="color:var(--primary);">📈 Détail des Produits (Classe 7)</th>
+              </tr>
+            </thead>
+            <tbody id="income-revenues-tbody"></tbody>
+            <tfoot id="income-revenues-tfoot" style="font-weight:800; border-top:2px solid var(--border);"></tfoot>
+          </table>
+        </div>
+
+        <!-- Charges -->
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th colspan="2" style="color:var(--danger);">📉 Détail des Charges (Classe 6)</th>
+              </tr>
+            </thead>
+            <tbody id="income-expenses-tbody"></tbody>
+            <tfoot id="income-expenses-tfoot" style="font-weight:800; border-top:2px solid var(--border);"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- BALANCE GÉNÉRALE DES COMPTES -->
+      <div class="simulator-card">
+        <div class="simulator-title">
+          <span>⚖️ Balance Générale des Comptes (SYSCOHADA)</span>
+        </div>
+        <p class="simulator-desc">
+          Contrôle strict du principe fondamental : Total Débits = Total Crédits.
+        </p>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>N° Compte</th>
+                <th>Intitulé du compte</th>
                 <th>Classe</th>
                 <th class="num-col">Total Débit</th>
                 <th class="num-col">Total Crédit</th>
@@ -1462,91 +1604,17 @@
                 <th class="num-col">Solde Créditeur</th>
               </tr>
             </thead>
-            <tbody id="trial-balance-tbody">
-              <tr><td colspan="7" style="text-align:center; color:var(--text-muted);">Chargement...</td></tr>
-            </tbody>
-            <tfoot id="trial-balance-tfoot" style="background:var(--table-foot); font-weight:800;"></tfoot>
+            <tbody id="trial-balance-tbody"></tbody>
+            <tfoot id="trial-balance-tfoot" style="font-weight:800; background:var(--table-foot); border-top:2px solid var(--border);"></tfoot>
           </table>
-        </div>
-      </div>
-
-      <!-- Compte de résultat -->
-      <div>
-        <div class="table-toolbar">
-          <div>
-            <h2 style="font-size: 1.25rem; font-weight: 800;">Compte de Résultat Simplifié</h2>
-            <p style="color: var(--text-muted); font-size: 0.85rem;">Produits d'exploitation (Classe 7) vs Charges d'exploitation (Classe 6)</p>
-          </div>
-        </div>
-
-        <!-- Hero Résumé Compte de Résultat -->
-        <div class="income-hero">
-          <div class="income-hero-card" style="border-left: 4px solid var(--success);">
-            <div class="kpi-title">Total des Produits (Ventes)</div>
-            <div class="kpi-value" id="hero-revenues" style="color:var(--success);">0 FCFA</div>
-            <div class="kpi-sub">Comptes 701 & 706</div>
-          </div>
-          <div class="income-hero-card" style="border-left: 4px solid var(--danger);">
-            <div class="kpi-title">Total des Charges</div>
-            <div class="kpi-value" id="hero-expenses" style="color:var(--danger);">0 FCFA</div>
-            <div class="kpi-sub">Comptes 601, 604, 613, etc.</div>
-          </div>
-          <div class="income-hero-card" style="border-left: 4px solid var(--primary);">
-            <div class="kpi-title">Résultat Net d'Exploitation</div>
-            <div class="kpi-value" id="hero-net-profit">0 FCFA</div>
-            <div class="kpi-sub" id="hero-net-margin">Bénéfice net</div>
-          </div>
-        </div>
-
-        <!-- Détail Produits & Charges -->
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem;">
-          <!-- Produits (Classe 7) -->
-          <div class="table-container">
-            <table>
-              <thead>
-                <tr>
-                  <th colspan="2" style="background:var(--success-bg); color:var(--success); font-weight:800;">PRODUITS (Classe 7)</th>
-                </tr>
-              </thead>
-              <tbody id="income-revenues-tbody"></tbody>
-              <tfoot id="income-revenues-tfoot" style="background:var(--table-foot); font-weight:800;"></tfoot>
-            </table>
-          </div>
-
-          <!-- Charges (Classe 6) -->
-          <div class="table-container">
-            <table>
-              <thead>
-                <tr>
-                  <th colspan="2" style="background:var(--danger-bg); color:var(--danger); font-weight:800;">CHARGES (Classe 6)</th>
-                </tr>
-              </thead>
-              <tbody id="income-expenses-tbody"></tbody>
-              <tfoot id="income-expenses-tfoot" style="background:var(--table-foot); font-weight:800;"></tfoot>
-            </table>
-          </div>
         </div>
       </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- ONGLET 5 : MON ENTREPRISE & FISCALITÉ TVA -->
-    <!-- ========================================== -->
+    <!-- ==========================================================================
+         ONGLET 5 : CONFIGURATION ENTREPRISE & RÉGIME TVA
+         ========================================================================== -->
     <div id="tab-company" class="tab-content">
-      <div class="table-toolbar">
-        <div>
-          <h2 style="font-size: 1.25rem; font-weight: 800;">🏢 Fiche d'Enregistrement & Régime Fiscal</h2>
-          <p style="color: var(--text-muted); font-size: 0.9rem;">
-            Configurez les informations juridiques de votre entreprise et choisissez votre statut au regard de la TVA selon la législation OHADA.
-          </p>
-        </div>
-        <div style="display:flex; gap:0.5rem;">
-          <button type="button" class="btn btn-secondary" onclick="loadCompanyForm()">
-            🔄 Recharger
-          </button>
-        </div>
-      </div>
-
       <div class="company-settings-card">
         <form id="company-form" onsubmit="handleSaveCompany(event)">
           
@@ -1649,9 +1717,8 @@
                 <span class="badge badge-success">Recommandé TPE</span>
               </div>
               <p class="regime-card-desc">
-                Régime simplifié pour les petites entreprises, boutiques de quartier et artisans.
-                <strong>Pas de TVA facturée à vos clients</strong>, pas de TVA déductible, vos achats sont comptabilisés TTC.
-                Aucune déclaration périodique de TVA requise.
+                Idéal pour les petites boutiques, artisans et commerçants de proximité (CA annuel &lt; seuil légal d'assujettissement, ex: 50M FCFA au Sénégal).
+                <br><strong>Avantages :</strong> Facturation TTC directe, aucune déclaration mensuelle de TVA requise.
               </p>
             </div>
 
@@ -1659,47 +1726,42 @@
             <div class="regime-card" id="card-regime-assujetti" onclick="selectRegimeTva('assujetti')">
               <div class="regime-card-header">
                 <span class="regime-card-title">🔵 Assujetti à la TVA (Régime Réel)</span>
-                <span class="badge badge-info">PME & Sociétés</span>
+                <span class="badge badge-gold">PME / Import-Export</span>
               </div>
               <p class="regime-card-desc">
-                Pour les entreprises immatriculées à la TVA.
-                Vous <strong>collectez la TVA sur vos ventes</strong> (comptes 4452/701) et <strong>déduisez la TVA sur vos achats</strong> (compte 4453/601).
-                Calcul automatique du solde de TVA net à reverser au Trésor.
+                Obligatoire pour les PME dépassant le seuil de franchise ou ayant opté expressément pour le régime réel auprès des impôts.
+                <br><strong>Impact :</strong> Facturation de la TVA collectée (4431/443), déduction de la TVA sur achats (445), et déclaration mensuelle.
               </p>
             </div>
           </div>
 
-          <!-- Paramètre du taux de TVA (visible si assujetti) -->
-          <div id="tva-rate-container" style="display:none; background:var(--input-bg); border:1px solid var(--border); padding:1.25rem; border-radius:var(--radius-sm); margin-bottom:1.5rem;">
-            <div class="form-grid" style="margin-bottom:0;">
-              <div class="form-group">
-                <label for="company-tva-rate">Taux standard de TVA (%)</label>
-                <input type="number" id="company-tva-rate" class="form-control" value="18" min="0" max="30" step="0.5" />
-                <span style="font-size:0.75rem; color:var(--text-muted);">
-                  Taux normal UEMOA / Sénégal : 18% • Cameroun / CEMAC : 19.25%
-                </span>
-              </div>
+          <!-- TAUX DE TVA APPLICABLE (SI ASSUJETTI) -->
+          <div id="tva-rate-container" style="display:none; margin-bottom: 1.5rem;">
+            <div class="form-group" style="max-width: 320px;">
+              <label for="company-tva-rate">Taux normal de TVA en vigueur (%)</label>
+              <input type="number" id="company-tva-rate" class="form-control" value="18" min="0" max="30" step="0.5" />
+              <small style="color:var(--text-muted); font-size:0.75rem;">Ex : 18% (Sénégal, Côte d'Ivoire, UEMOA) ou 19.25% (Cameroun/CEMAC).</small>
             </div>
           </div>
 
-          <!-- RÉCAPITULATIF FISCAL TVA EN DIRECT -->
-          <div class="vat-summary-box" id="vat-live-summary">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
-              <strong style="font-size:0.9rem;">📊 Déclaration Fiscale Estimée (TVA)</strong>
-              <span id="vat-live-status-badge" class="badge badge-success">Franchise en base</span>
+          <!-- RÉCAPITULATIF FISCAL EN DIRECT -->
+          <div class="vat-summary-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem; flex-wrap:wrap; gap:0.5rem;">
+              <strong style="font-size:0.95rem;">📊 Situation Fiscale de la TVA en Direct</strong>
+              <span id="vat-live-status-badge" class="badge badge-success">Non-assujetti (Franchise)</span>
             </div>
             <div class="vat-summary-grid">
               <div>
-                <div style="font-size:0.75rem; color:var(--text-muted);">Chiffre d'Affaires Imposable</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">Assiette Ventes (HT ou TTC)</div>
                 <div id="vat-live-sales" style="font-size:1.1rem; font-weight:700;">0 FCFA</div>
               </div>
               <div>
-                <div style="font-size:0.75rem; color:var(--text-muted);">TVA Facturée / Collectée</div>
-                <div id="vat-live-collected" style="font-size:1.1rem; font-weight:700; color:var(--info);">0 FCFA</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">TVA Collectée sur Ventes</div>
+                <div id="vat-live-collected" style="font-size:1.1rem; font-weight:700; color:var(--accent);">0 FCFA</div>
               </div>
               <div>
                 <div style="font-size:0.75rem; color:var(--text-muted);">TVA Déductible sur Achats</div>
-                <div id="vat-live-deductible" style="font-size:1.1rem; font-weight:700; color:var(--warning);">0 FCFA</div>
+                <div id="vat-live-deductible" style="font-size:1.1rem; font-weight:700; color:var(--accent-dark);">0 FCFA</div>
               </div>
               <div>
                 <div style="font-size:0.75rem; color:var(--text-muted);">Solde Net de TVA</div>
@@ -1723,11 +1785,28 @@
   <!-- CONTENEUR DES TOASTS DE NOTIFICATION -->
   <div class="toast-container" id="toast-container"></div>
 
+  <!-- ==========================================================================
+       PIED DE PAGE OFFICIEL XIDMATECH SAS
+       ========================================================================== -->
   <footer>
-    <p><strong>NAFA SaaS</strong> • Système Comptable OHADA (SYSCOHADA révisé) • Boutique Dakar SARL • Architecture Déterministe & IA</p>
+    <div class="footer-container">
+      <div class="footer-left">
+        <img src="assets/xidmatech_horizontal_sur-fond-clair.svg" alt="XidmaTech SAS" class="footer-logo logo-light" />
+        <img src="assets/xidmatech_horizontal_sur-fond-sombre.svg" alt="XidmaTech SAS" class="footer-logo logo-dark" />
+        <span>Propulsé par <strong>XidmaTech SAS</strong> • Dakar, Sénégal</span>
+      </div>
+      <div class="footer-center">
+        <span><strong>NAFA SaaS</strong> • Système Comptable OHADA (SYSCOHADA Révisé 2026) • Boutique Dakar SARL</span>
+      </div>
+      <div>
+        <span class="badge badge-success">Conforme OHADA</span>
+      </div>
+    </div>
   </footer>
 
-  <!-- SCRIPT LOGIQUE ET CLIENT REST -->
+  <!-- ==========================================================================
+       SCRIPT LOGIQUE ET CLIENT REST COMPLET
+       ========================================================================== -->
   <script>
     // ==========================================
     // GESTION DU MODE JOUR / NUIT (DARK/LIGHT)
@@ -1931,7 +2010,7 @@
       if (!comp) return;
       const subtitle = document.getElementById('header-company-subtitle');
       if (subtitle) {
-        subtitle.textContent = `Comptabilité SYSCOHADA Révisé • ${comp.name}`;
+        subtitle.textContent = comp.name;
       }
 
       const countryFlag = comp.country === 'Côte d\'Ivoire' ? '🇨🇮' : (comp.country === 'Cameroun' ? '🇨🇲' : '🇸🇳');
@@ -1945,7 +2024,7 @@
       if (tvaBadge) {
         if (comp.regime_tva === 'assujetti') {
           tvaBadge.textContent = `Assujetti TVA (${comp.tva_rate || 18}%)`;
-          tvaBadge.className = 'badge badge-info';
+          tvaBadge.className = 'badge badge-gold';
         } else {
           tvaBadge.textContent = 'Non-assujetti TVA';
           tvaBadge.className = 'badge badge-success';
@@ -1960,7 +2039,7 @@
       if (bannerTva) {
         if (comp.regime_tva === 'assujetti') {
           bannerTva.textContent = `Régime : Assujetti TVA (${comp.tva_rate || 18}%)`;
-          bannerTva.className = 'badge badge-info';
+          bannerTva.className = 'badge badge-gold';
         } else {
           bannerTva.textContent = 'Régime : Non-assujetti (Franchise)';
           bannerTva.className = 'badge badge-success';
@@ -1969,7 +2048,7 @@
 
       const bannerDetails = document.getElementById('banner-company-details');
       if (bannerDetails) {
-        bannerDetails.textContent = `${countryFlag} ${comp.country} • Forme : ${comp.legal_form || 'SARL'} • Gérant : ${comp.owner_name || 'Ibrahima Sow'} • ${comp.ninea ? 'NINEA : ' + comp.ninea : 'SYSCOHADA'}`;
+        bannerDetails.textContent = `${countryFlag} ${comp.country} • Forme : ${comp.legal_form || 'SARL'} • Gérant : ${comp.owner_name || 'Ibrahima Sow'} • ${comp.ninea ? 'NINEA : ' + comp.ninea : 'SYSCOHADA Révisé'}`;
       }
     }
 
@@ -1978,12 +2057,10 @@
     // ==========================================
     async function loadDashboard() {
       try {
-        // Récupérer les statistiques complètes via /api/dashboard/stats
         const resStats = await fetch('/api/dashboard/stats');
         if (resStats.ok) {
           const stats = await resStats.json();
 
-          // Mise à jour de l'UI entreprise
           if (stats.company) {
             updateHeaderCompanyUI(stats.company);
           }
@@ -2102,7 +2179,7 @@
       if (t === 'charge') return 'badge-danger';
       if (t === 'immobilisation') return 'badge-primary';
       if (t === 'tresorerie') return 'badge-info';
-      if (t === 'capital' || t === 'emprunt') return 'badge-primary';
+      if (t === 'capital' || t === 'emprunt') return 'badge-gold';
       return 'badge-info';
     }
 
@@ -2344,7 +2421,6 @@
     }
 
     function renderIncomeStatement(data) {
-      // Hero stats
       document.getElementById('hero-revenues').textContent = formatFCFA(data.revenues.total);
       document.getElementById('hero-expenses').textContent = formatFCFA(data.expenses.total);
 
@@ -2370,7 +2446,7 @@
       revTbody.innerHTML = data.revenues.accounts.map(a => `
         <tr>
           <td><code>${a.account_code}</code> ${escapeHtml(a.account_label)}</td>
-          <td class="num-col" style="color:var(--success);">+ ${formatFCFA(a.amount)}</td>
+          <td class="num-col" style="color:var(--primary);">+ ${formatFCFA(a.amount)}</td>
         </tr>
       `).join('');
 
@@ -2378,7 +2454,7 @@
       revTfoot.innerHTML = `
         <tr>
           <td>TOTAL PRODUITS</td>
-          <td class="num-col" style="color:var(--success);">${formatFCFA(data.revenues.total)}</td>
+          <td class="num-col" style="color:var(--primary);">${formatFCFA(data.revenues.total)}</td>
         </tr>
       `;
 
@@ -2399,7 +2475,7 @@
         </tr>
         <tr style="background:var(--table-foot); font-size:1.05rem;">
           <td>RÉSULTAT NET</td>
-          <td class="num-col" style="color:${data.net_profit >= 0 ? 'var(--success)' : 'var(--danger)'};">
+          <td class="num-col" style="color:${data.net_profit >= 0 ? 'var(--primary)' : 'var(--danger)'};">
             ${data.net_profit >= 0 ? '+' : ''}${formatFCFA(data.net_profit)}
           </td>
         </tr>
@@ -2504,9 +2580,7 @@
       handleSendMessage();
     }
 
-    // ==========================================
-    // AUTO-REFRESH TOUTES LES 30 SECONDES
-    // ==========================================
+    // Auto-refresh toutes les 30 secondes
     setInterval(() => {
       const activeTab = document.querySelector('.tab-content.active');
       if (activeTab && activeTab.id === 'tab-dashboard') {
@@ -2514,7 +2588,7 @@
       }
     }, 30000);
 
-    // Initialisation
+    // Initialisation au chargement de la page
     window.addEventListener('DOMContentLoaded', () => {
       initTheme();
       renderTestMessages();
