@@ -198,9 +198,11 @@ RÈGLES IMPÉRATIVES :
  * @param {string} apiKey 
  * @returns {Promise<string>}
  */
-async function callGemini(message, apiKey) {
-  const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+async function callGemini(message, apiKey, modelOverride = null) {
+  const primaryModel = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
+  const modelsToTry = modelOverride 
+    ? [modelOverride] 
+    : Array.from(new Set([primaryModel, 'gemini-3.5-flash-lite', 'gemini-3-flash-preview']));
 
   const systemInstruction = buildSyscohadaSystemPrompt();
 
@@ -220,29 +222,42 @@ async function callGemini(message, apiKey) {
     }
   };
 
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 15000);
+  let lastError = null;
 
-  try {
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-      signal: controller.signal
-    });
+  for (const model of modelsToTry) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
 
-    clearTimeout(timeoutId);
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        signal: controller.signal
+      });
 
-    if (!res.ok) {
-      const errText = await res.text();
-      throw new Error(`Gemini API error [${res.status}]: ${errText}`);
+      clearTimeout(timeoutId);
+
+      if (!res.ok) {
+        const errText = await res.text();
+        lastError = new Error(`Gemini API error (${model}) [${res.status}]: ${errText}`);
+        if (res.status === 404 || res.status === 503 || res.status === 429) {
+          console.warn(`Modèle ${model} indisponible (${res.status}), essai du modèle suivant...`);
+          continue;
+        }
+        throw lastError;
+      }
+
+      const json = await res.json();
+      return json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    } catch (err) {
+      clearTimeout(timeoutId);
+      lastError = err;
     }
-
-    const json = await res.json();
-    return json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-  } finally {
-    clearTimeout(timeoutId);
   }
+
+  throw lastError || new Error('Tous les modèles Gemini ont échoué');
 }
 
 /**

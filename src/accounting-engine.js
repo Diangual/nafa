@@ -172,6 +172,7 @@ export class AccountingEngine {
 
   /**
    * Analyse le message et applique les règles SYSCOHADA avec haute tolérance au langage naturel
+   * Version sous-comptes : imputation précise sur les comptes divisionnaires SYSCOHADA révisé
    * @param {string} message 
    * @returns {Object}
    */
@@ -191,24 +192,26 @@ export class AccountingEngine {
       return { matched: false };
     }
 
-    // 2. Détection du mode de paiement
-    // virement, wave, orange money, mobile money, banque, chèque -> 521
-    // cash, espèces, main, comptant, liquide -> 571
-    // crédit fournisseur / crédit client -> 401 / 411
-    const hasVirement = /\b(virement|wave|orange money|om\b|free money|mobile money|banque|cheque|bancaire|compte bancaire)\b/.test(norm);
+    // 2. Détection du mode de paiement (3 voies : mobile money / banque / espèces)
+    const hasMobileMoney = /\b(wave|orange money|om\b|free money|mobile money)\b/.test(norm);
+    const hasBankTransfer = /\b(virement|banque|cheque|bancaire|compte bancaire)\b/.test(norm);
     const hasCash = /\b(cash|especes|main|comptant|liquide)\b/.test(norm);
     const hasCredit = /\b(credit fournisseur|a credit|credit client|a terme)\b/.test(norm);
 
-    let defaultTreasury = '571';
+    let defaultTreasury = '5711'; // Caisse principale par défaut
     let moyen = 'especes';
     let confiance = 0.85;
 
-    if (hasVirement) {
-      defaultTreasury = '521';
+    if (hasMobileMoney) {
+      defaultTreasury = '5212'; // Banque mobile money (Wave/OM)
+      moyen = 'virement';
+      confiance = 0.97;
+    } else if (hasBankTransfer) {
+      defaultTreasury = '5211'; // Banque compte courant
       moyen = 'virement';
       confiance = 0.97;
     } else if (hasCash) {
-      defaultTreasury = '571';
+      defaultTreasury = '5711';
       moyen = 'especes';
       confiance = 0.97;
     } else if (hasCredit) {
@@ -217,7 +220,7 @@ export class AccountingEngine {
     }
 
     // -------------------------------------------------------------
-    // RÈGLES DE HAUTE PRIORITÉ : FINANCEMENTS & EMPRUNTS (162, 101, 104)
+    // RÈGLES DE HAUTE PRIORITÉ : FINANCEMENTS & EMPRUNTS (1621, 1012, 1042)
     // À évaluer AVANT les ventes pour ne pas être confondu avec "reçu" ou "virement"
     // -------------------------------------------------------------
 
@@ -231,8 +234,8 @@ export class AccountingEngine {
         montant,
         devise: 'FCFA',
         moyen: 'virement',
-        compte_debit: '521',
-        compte_credit: '162',
+        compte_debit: '5211',
+        compte_credit: '1621',
         libelle: `Encaissement emprunt bancaire - ${montant} FCFA`,
         confiance: 0.98,
         source: 'deterministic-rules',
@@ -248,8 +251,8 @@ export class AccountingEngine {
         montant,
         devise: 'FCFA',
         moyen: 'virement',
-        compte_debit: '162',
-        compte_credit: '521',
+        compte_debit: '1621',
+        compte_credit: '5211',
         libelle: `Remboursement emprunt bancaire - ${montant} FCFA`,
         confiance: 0.98,
         source: 'deterministic-rules',
@@ -265,9 +268,9 @@ export class AccountingEngine {
         montant,
         devise: 'FCFA',
         moyen: 'virement',
-        compte_debit: '671',
-        compte_credit: '521',
-        libelle: `Interets des emprunts - ${montant} FCFA`,
+        compte_debit: '6711',
+        compte_credit: '5211',
+        libelle: `Interets des emprunts bancaires - ${montant} FCFA`,
         confiance: 0.98,
         source: 'deterministic-rules',
         rule_matched: 'charge-interets-emprunt'
@@ -283,7 +286,7 @@ export class AccountingEngine {
         devise: 'FCFA',
         moyen,
         compte_debit: defaultTreasury,
-        compte_credit: '101',
+        compte_credit: '1012',
         libelle: `Apport de capital - ${montant} FCFA`,
         confiance,
         source: 'deterministic-rules',
@@ -299,7 +302,7 @@ export class AccountingEngine {
         montant,
         devise: 'FCFA',
         moyen,
-        compte_debit: '104',
+        compte_debit: '1042',
         compte_credit: defaultTreasury,
         libelle: `Prelevement de l exploitant - ${montant} FCFA`,
         confiance,
@@ -309,7 +312,7 @@ export class AccountingEngine {
     }
 
     // -------------------------------------------------------------
-    // RÈGLES DE HAUTE PRIORITÉ : FOURNISSEURS, CLIENTS, TIERS (401, 411, 422)
+    // RÈGLES DE HAUTE PRIORITÉ : FOURNISSEURS, CLIENTS, TIERS (4011, 4111, 4221)
     // -------------------------------------------------------------
 
     // Règlement fournisseur
@@ -320,7 +323,7 @@ export class AccountingEngine {
         montant,
         devise: 'FCFA',
         moyen,
-        compte_debit: '401',
+        compte_debit: '4011',
         compte_credit: defaultTreasury,
         libelle: `Reglement fournisseur - ${montant} FCFA`,
         confiance,
@@ -338,7 +341,7 @@ export class AccountingEngine {
         devise: 'FCFA',
         moyen,
         compte_debit: defaultTreasury,
-        compte_credit: '411',
+        compte_credit: '4111',
         libelle: `Reglement creance client - ${montant} FCFA`,
         confiance,
         source: 'deterministic-rules',
@@ -346,7 +349,7 @@ export class AccountingEngine {
       };
     }
 
-    // Avances et acomptes sur salaire (À ÉVALUER AVANT LES SALAIRES 641)
+    // Avances et acomptes sur salaire (À ÉVALUER AVANT LES SALAIRES 6411)
     if (/\b(avance|acompte)\s+(de\s+\d+\s+)?(sur\s+)?(le\s+)?salaire\b/.test(norm)) {
       return {
         matched: true,
@@ -354,7 +357,7 @@ export class AccountingEngine {
         montant,
         devise: 'FCFA',
         moyen,
-        compte_debit: '422',
+        compte_debit: '4221',
         compte_credit: defaultTreasury,
         libelle: `Avance sur salaire - ${montant} FCFA`,
         confiance,
@@ -364,19 +367,38 @@ export class AccountingEngine {
     }
 
     // -------------------------------------------------------------
-    // FRAIS BANCAIRES & COMMISSIONS MOBILE MONEY (631)
+    // FRAIS BANCAIRES & COMMISSIONS MOBILE MONEY (6311 / 6312)
     // À évaluer AVANT les transferts de trésorerie pour ne pas confondre avec "retrait"
     // -------------------------------------------------------------
-    if (/\b(frais\s+(bancaires?|de\s+banque)|frais\s+(de\s+)?(wave|orange money|om|transfert|retrait|tenue de compte)|agios|commissions?\s+bancaires?)\b/.test(norm)) {
+
+    // Commissions mobile money (Wave/OM)
+    if (/\b(frais\s+(de\s+)?(wave|orange money|om)|commissions?\s+(wave|om|orange money))\b/.test(norm)) {
       return {
         matched: true,
         type: 'charge',
         montant,
         devise: 'FCFA',
         moyen: 'virement',
-        compte_debit: '631',
-        compte_credit: '521',
-        libelle: `Frais bancaires et commissions - ${montant} FCFA`,
+        compte_debit: '6312',
+        compte_credit: '5212',
+        libelle: `Commissions mobile money (Wave/OM) - ${montant} FCFA`,
+        confiance: 0.98,
+        source: 'deterministic-rules',
+        rule_matched: 'charge-commissions-mobile-money'
+      };
+    }
+
+    // Frais bancaires classiques
+    if (/\b(frais\s+(bancaires?|de\s+banque)|frais\s+(de\s+)?(transfert|retrait|tenue de compte)|agios|commissions?\s+bancaires?)\b/.test(norm)) {
+      return {
+        matched: true,
+        type: 'charge',
+        montant,
+        devise: 'FCFA',
+        moyen: 'virement',
+        compte_debit: '6311',
+        compte_credit: '5211',
+        libelle: `Frais bancaires - ${montant} FCFA`,
         confiance: 0.98,
         source: 'deterministic-rules',
         rule_matched: 'charge-frais-bancaires'
@@ -398,8 +420,8 @@ export class AccountingEngine {
         montant,
         devise: 'FCFA',
         moyen: 'virement',
-        compte_debit: '571',
-        compte_credit: '521',
+        compte_debit: '5711',
+        compte_credit: '5211',
         libelle: `Alimentation caisse par retrait banque/mobile - ${montant} FCFA`,
         confiance: 0.98,
         source: 'deterministic-rules',
@@ -408,15 +430,15 @@ export class AccountingEngine {
     }
 
     // Dépôt espèces en banque / versement caisse vers banque ou Wave
-    if (/\b(depot|versement)\s+(especes?|caisse)\s+(a\s+la\s+banque|en\s+banque|sur\s+compte|vers\s+banque|sur\s+wave)\b|\bversement\s+banque\b|\bdepot\s+en\s+banque\b/.test(norm)) {
+    if (/\b(depot|versement)\s+(especes?\s+)?(a\s+la\s+banque|en\s+banque|sur\s+compte|vers\s+banque|sur\s+wave)\b|\bversement\s+banque\b|\bdepot\s+en\s+banque\b/.test(norm)) {
       return {
         matched: true,
         type: 'tresorerie',
         montant,
         devise: 'FCFA',
         moyen: 'virement',
-        compte_debit: '521',
-        compte_credit: '571',
+        compte_debit: '5211',
+        compte_credit: '5711',
         libelle: `Versement especes en banque - ${montant} FCFA`,
         confiance: 0.98,
         source: 'deterministic-rules',
@@ -432,8 +454,8 @@ export class AccountingEngine {
         montant,
         devise: 'FCFA',
         moyen: 'virement',
-        compte_debit: '521',
-        compte_credit: '571',
+        compte_debit: '5212',
+        compte_credit: '5711',
         libelle: `Transfert caisse vers mobile money - ${montant} FCFA`,
         confiance: 0.98,
         source: 'deterministic-rules',
@@ -450,7 +472,7 @@ export class AccountingEngine {
         devise: 'FCFA',
         moyen,
         compte_debit: defaultTreasury,
-        compte_credit: '754',
+        compte_credit: '7541',
         libelle: `Revenus de sous-location - ${montant} FCFA`,
         confiance,
         source: 'deterministic-rules',
@@ -459,27 +481,44 @@ export class AccountingEngine {
     }
 
     // -------------------------------------------------------------
-    // CHARGES OPÉRATIONNELLES SPÉCIFIQUES (Électricité/Woyofal, Eau, Télécoms, Transport)
+    // CHARGES OPÉRATIONNELLES SPÉCIFIQUES (Eau / Électricité / Télécom / Transport)
     // -------------------------------------------------------------
 
-    // Électricité, Eau & Énergie prépayée (WOYOFAL, Senelec, Sen'Eau, SDE)
-    if (/\b(woyofal|electricite|senelec|sen eau|sde|facture d eau|facture d electricite|eau du robinet|compteur woyofal)\b/.test(norm)) {
+    // Eau (Sen'Eau, SDE, facture d'eau) → 60531
+    if (/\b(sen eau|sde|facture d eau|eau du robinet)\b/.test(norm)) {
       return {
         matched: true,
         type: 'charge',
         montant,
         devise: 'FCFA',
         moyen,
-        compte_debit: '6053',
+        compte_debit: '60531',
         compte_credit: defaultTreasury,
-        libelle: `Electricite et eau (Woyofal/Senelec/SenEau) - ${montant} FCFA`,
+        libelle: `Eau (SenEau/SDE) - ${montant} FCFA`,
         confiance: 0.98,
         source: 'deterministic-rules',
-        rule_matched: 'charge-electricite-eau'
+        rule_matched: 'charge-eau'
       };
     }
 
-    // Carburant : carburant/essence/gasoil/station Total/Shell/Ola
+    // Électricité & Énergie prépayée (WOYOFAL, Senelec) → 60532
+    if (/\b(woyofal|electricite|senelec|facture d electricite|compteur woyofal)\b/.test(norm)) {
+      return {
+        matched: true,
+        type: 'charge',
+        montant,
+        devise: 'FCFA',
+        moyen,
+        compte_debit: '60532',
+        compte_credit: defaultTreasury,
+        libelle: `Electricite (Woyofal/Senelec) - ${montant} FCFA`,
+        confiance: 0.98,
+        source: 'deterministic-rules',
+        rule_matched: 'charge-electricite'
+      };
+    }
+
+    // Carburant : carburant/essence/gasoil/station Total/Shell/Ola → 60511
     if (/\b(carburant|essence|gasoil|gazole|station total|station shell|station ola|station elton)\b/.test(norm)) {
       return {
         matched: true,
@@ -487,26 +526,43 @@ export class AccountingEngine {
         montant,
         devise: 'FCFA',
         moyen,
-        compte_debit: '6051',
+        compte_debit: '60511',
         compte_credit: defaultTreasury,
-        libelle: `Carburant - ${montant} FCFA`,
+        libelle: `Carburant vehicules - ${montant} FCFA`,
         confiance,
         source: 'deterministic-rules',
         rule_matched: 'charge-carburant'
       };
     }
 
-    // Télécommunications : téléphone, pass internet, wifi, fibre, sms
-    if (/\b(telephone|recharge|internet|sms|tel|wifi|fibre|box orange|box free|pass internet|forfait internet|forfait|credit d appel)\b/.test(norm)) {
+    // Internet et abonnements data → 6262 (à évaluer AVANT téléphone)
+    if (/\b(internet|wifi|fibre|box orange|box free|pass internet|forfait internet)\b/.test(norm)) {
       return {
         matched: true,
         type: 'charge',
         montant,
         devise: 'FCFA',
         moyen,
-        compte_debit: '626',
+        compte_debit: '6262',
         compte_credit: defaultTreasury,
-        libelle: `Telecommunications et Internet - ${montant} FCFA`,
+        libelle: `Internet et abonnements data - ${montant} FCFA`,
+        confiance,
+        source: 'deterministic-rules',
+        rule_matched: 'charge-internet'
+      };
+    }
+
+    // Téléphone et télécommunications → 6261
+    if (/\b(telephone|recharge|sms|tel|forfait|credit d appel)\b/.test(norm)) {
+      return {
+        matched: true,
+        type: 'charge',
+        montant,
+        devise: 'FCFA',
+        moyen,
+        compte_debit: '6261',
+        compte_credit: defaultTreasury,
+        libelle: `Telephone et telecommunications - ${montant} FCFA`,
         confiance,
         source: 'deterministic-rules',
         rule_matched: 'charge-telecom'
@@ -514,62 +570,97 @@ export class AccountingEngine {
     }
 
     // -------------------------------------------------------------
-    // IMMOBILISATIONS (CLASSE 2)
-    // À évaluer AVANT les charges de transport pour ne pas confondre "Achat moto livraison" avec transport
+    // IMMOBILISATIONS (CLASSE 2) – avec sous-comptes précis
+    // À évaluer AVANT les charges de transport pour ne pas confondre "Achat moto livraison"
     // -------------------------------------------------------------
 
-    // Matériel de transport (moto, jakarta, djakarta, scooter, tricycle, camionnette, voiture, véhicule)
-    const isTransportAsset = /\b(moto|jakarta|djakarta|scooter|tricycle|camionnette|voiture|vehicule)\b/.test(norm) &&
-                             /\b(achat|achete|acquisition)\b/.test(norm);
-    if (isTransportAsset) {
-      const compte_credit = hasCredit ? '401' : defaultTreasury;
+    // Matériel de transport deux roues (moto, jakarta, scooter, tricycle) → 2452
+    if (/\b(moto|jakarta|djakarta|scooter|tricycle)\b/.test(norm) &&
+        /\b(achat|achete|acquisition)\b/.test(norm)) {
+      const compte_credit = hasCredit ? '4011' : defaultTreasury;
       return {
         matched: true,
         type: 'immobilisation',
         montant,
         devise: 'FCFA',
         moyen,
-        compte_debit: '245',
+        compte_debit: '2452',
         compte_credit,
-        libelle: `Acquisition materiel de transport - ${montant} FCFA`,
+        libelle: `Acquisition materiel de transport deux roues - ${montant} FCFA`,
         confiance,
         source: 'deterministic-rules',
-        rule_matched: 'immobilisation-transport'
+        rule_matched: 'immobilisation-transport-deux-roues'
       };
     }
 
-    // Matériel informatique et mobilier de bureau (ordinateur, smartphone, imprimante, étagères, table, chaises)
-    const isOfficeAsset = /\b(ordinateur|laptop|pc|imprimante|smartphone|telephone de service|tablette|mobilier|etagere|etageres|fauteuil|chaises?|table)\b/.test(norm) &&
-                          /\b(achat|achete|acquisition)\b/.test(norm);
-    if (isOfficeAsset) {
-      const compte_credit = hasCredit ? '401' : defaultTreasury;
+    // Matériel automobile (camionnette, voiture, véhicule) → 2451
+    if (/\b(camionnette|voiture|vehicule)\b/.test(norm) &&
+        /\b(achat|achete|acquisition)\b/.test(norm)) {
+      const compte_credit = hasCredit ? '4011' : defaultTreasury;
       return {
         matched: true,
         type: 'immobilisation',
         montant,
         devise: 'FCFA',
         moyen,
-        compte_debit: '244',
+        compte_debit: '2451',
         compte_credit,
-        libelle: `Acquisition materiel et mobilier - ${montant} FCFA`,
+        libelle: `Acquisition materiel automobile - ${montant} FCFA`,
         confiance,
         source: 'deterministic-rules',
-        rule_matched: 'immobilisation-bureau'
+        rule_matched: 'immobilisation-transport-auto'
       };
     }
 
-    // Matériel et outillage (machine à coudre, groupe électrogène, congélateur, réfrigérateur, four)
-    const isToolsAsset = /\b(machine a coudre|groupe electrogene|congelateur|refrigerateur|frigo|four industriel|balance electronique|outillage)\b/.test(norm) &&
-                         /\b(achat|achete|acquisition)\b/.test(norm);
-    if (isToolsAsset) {
-      const compte_credit = hasCredit ? '401' : defaultTreasury;
+    // Matériel informatique (ordinateur, smartphone, imprimante, tablette) → 2443
+    if (/\b(ordinateur|laptop|pc|imprimante|smartphone|telephone de service|tablette)\b/.test(norm) &&
+        /\b(achat|achete|acquisition)\b/.test(norm)) {
+      const compte_credit = hasCredit ? '4011' : defaultTreasury;
       return {
         matched: true,
         type: 'immobilisation',
         montant,
         devise: 'FCFA',
         moyen,
-        compte_debit: '241',
+        compte_debit: '2443',
+        compte_credit,
+        libelle: `Acquisition materiel informatique - ${montant} FCFA`,
+        confiance,
+        source: 'deterministic-rules',
+        rule_matched: 'immobilisation-informatique'
+      };
+    }
+
+    // Mobilier de bureau (étagères, fauteuil, chaises, table) → 2441
+    if (/\b(mobilier|etagere|etageres|fauteuil|chaises?|table)\b/.test(norm) &&
+        /\b(achat|achete|acquisition)\b/.test(norm)) {
+      const compte_credit = hasCredit ? '4011' : defaultTreasury;
+      return {
+        matched: true,
+        type: 'immobilisation',
+        montant,
+        devise: 'FCFA',
+        moyen,
+        compte_debit: '2441',
+        compte_credit,
+        libelle: `Acquisition mobilier de bureau - ${montant} FCFA`,
+        confiance,
+        source: 'deterministic-rules',
+        rule_matched: 'immobilisation-mobilier'
+      };
+    }
+
+    // Matériel et outillage (machine à coudre, groupe électrogène, congélateur, four) → 2411
+    if (/\b(machine a coudre|groupe electrogene|congelateur|refrigerateur|frigo|four industriel|balance electronique|outillage)\b/.test(norm) &&
+        /\b(achat|achete|acquisition)\b/.test(norm)) {
+      const compte_credit = hasCredit ? '4011' : defaultTreasury;
+      return {
+        matched: true,
+        type: 'immobilisation',
+        montant,
+        devise: 'FCFA',
+        moyen,
+        compte_debit: '2411',
         compte_credit,
         libelle: `Acquisition materiel et outillage - ${montant} FCFA`,
         confiance,
@@ -578,7 +669,7 @@ export class AccountingEngine {
       };
     }
 
-    // Transports, livraisons, Tiak-tiak, taxi, péage
+    // Transports, livraisons, Tiak-tiak, taxi → 6241
     if (/\b(transport|transports|livraison|livraisons|tiak\s*tiak|yango|heetch|taxi|peage|car rapide|coursier|courses? taxi)\b/.test(norm)) {
       return {
         matched: true,
@@ -586,16 +677,16 @@ export class AccountingEngine {
         montant,
         devise: 'FCFA',
         moyen,
-        compte_debit: '624',
+        compte_debit: '6241',
         compte_credit: defaultTreasury,
-        libelle: `Transports et livraisons - ${montant} FCFA`,
+        libelle: `Transport de marchandises et livraisons - ${montant} FCFA`,
         confiance,
         source: 'deterministic-rules',
         rule_matched: 'charge-transport'
       };
     }
 
-    // Restauration d'équipe, repas, pause café, thé/ataya, pourboire & aumône (À ÉVALUER AVANT LES SALAIRES 641)
+    // Restauration d'équipe, repas, pause café, thé/ataya, pourboire & aumône → 6283
     if (/\b(repas|dejeuner|restauration|pause cafe|the|ataya|nourriture|repas de midi|pourboire|aumone|sarax|don)\b/.test(norm)) {
       return {
         matched: true,
@@ -603,16 +694,16 @@ export class AccountingEngine {
         montant,
         devise: 'FCFA',
         moyen,
-        compte_debit: '628',
+        compte_debit: '6283',
         compte_credit: defaultTreasury,
-        libelle: `Charges diverses et restauration - ${montant} FCFA`,
+        libelle: `Charges diverses restauration et dons - ${montant} FCFA`,
         confiance,
         source: 'deterministic-rules',
         rule_matched: 'charge-repas-restauration'
       };
     }
 
-    // Entretien et réparations : réparation/entretien/vidange/mécanicien
+    // Entretien et réparations → 6151
     if (/\b(reparation|reparations|entretien|depannage|electricien|plombier|mecanicien|vidange|revision moto|revision vehicule|clim|climatiseur)\b/.test(norm)) {
       return {
         matched: true,
@@ -620,7 +711,7 @@ export class AccountingEngine {
         montant,
         devise: 'FCFA',
         moyen,
-        compte_debit: '615',
+        compte_debit: '6151',
         compte_credit: defaultTreasury,
         libelle: `Entretien et reparations - ${montant} FCFA`,
         confiance,
@@ -629,24 +720,41 @@ export class AccountingEngine {
       };
     }
 
-    // Gardiennage, sécurité et nettoyage locaux
-    if (/\b(gardiennage|gardien|vigile|securite|nettoyage|femme de menage|entretien locaux|balai|produits d entretien)\b/.test(norm)) {
+    // Gardiennage et sécurité → 6281
+    if (/\b(gardiennage|gardien|vigile|securite)\b/.test(norm)) {
       return {
         matched: true,
         type: 'charge',
         montant,
         devise: 'FCFA',
         moyen,
-        compte_debit: '628',
+        compte_debit: '6281',
         compte_credit: defaultTreasury,
-        libelle: `Gardiennage, securite et nettoyage - ${montant} FCFA`,
+        libelle: `Gardiennage et securite - ${montant} FCFA`,
         confiance,
         source: 'deterministic-rules',
         rule_matched: 'charge-gardiennage'
       };
     }
 
-    // Publicité, marketing, flyers, enseignes, sponsoring
+    // Nettoyage et entretien locaux → 6282
+    if (/\b(nettoyage|femme de menage|entretien locaux|balai|produits d entretien)\b/.test(norm)) {
+      return {
+        matched: true,
+        type: 'charge',
+        montant,
+        devise: 'FCFA',
+        moyen,
+        compte_debit: '6282',
+        compte_credit: defaultTreasury,
+        libelle: `Nettoyage et entretien locaux - ${montant} FCFA`,
+        confiance,
+        source: 'deterministic-rules',
+        rule_matched: 'charge-nettoyage'
+      };
+    }
+
+    // Publicité, marketing, flyers, enseignes → 6271
     if (/\b(publicite|pub|facebook\s+ads|sponsorisation|sponsorise|flyers|affiches|enseigne\s+publicitaire|marketing|promo)\b/.test(norm)) {
       return {
         matched: true,
@@ -654,16 +762,16 @@ export class AccountingEngine {
         montant,
         devise: 'FCFA',
         moyen,
-        compte_debit: '627',
+        compte_debit: '6271',
         compte_credit: defaultTreasury,
-        libelle: `Publicite et relations publiques - ${montant} FCFA`,
+        libelle: `Publicite et annonces - ${montant} FCFA`,
         confiance,
         source: 'deterministic-rules',
         rule_matched: 'charge-publicite'
       };
     }
 
-    // Loyers : loyer/location -> 613
+    // Loyers boutique/magasin → 6131
     if (/\b(loyer|loyers|location\s+(du\s+)?(local|magasin|boutique))\b/.test(norm)) {
       return {
         matched: true,
@@ -671,16 +779,16 @@ export class AccountingEngine {
         montant,
         devise: 'FCFA',
         moyen,
-        compte_debit: '613',
+        compte_debit: '6131',
         compte_credit: defaultTreasury,
-        libelle: `Loyers - ${montant} FCFA`,
+        libelle: `Loyers boutique/magasin - ${montant} FCFA`,
         confiance,
         source: 'deterministic-rules',
         rule_matched: 'charge-loyer'
       };
     }
 
-    // Salaires et rémunérations du personnel -> 641
+    // Salaires et appointements → 6411
     if (/\b(salaire|salaires|paie|employe|employes|ouvrier|ouvriers|personnel)\b/.test(norm)) {
       return {
         matched: true,
@@ -688,50 +796,67 @@ export class AccountingEngine {
         montant,
         devise: 'FCFA',
         moyen,
-        compte_debit: '641',
+        compte_debit: '6411',
         compte_credit: defaultTreasury,
-        libelle: `Salaires - ${montant} FCFA`,
+        libelle: `Salaires et appointements - ${montant} FCFA`,
         confiance,
         source: 'deterministic-rules',
         rule_matched: 'charge-salaire'
       };
     }
 
-    // Frais bancaires et Mobile Money
-    if (/\b(frais\s+(bancaires?|de\s+banque)|frais\s+(de\s+)?(wave|orange money|om|transfert|retrait|tenue de compte)|agios|commissions?\s+bancaires?)\b/.test(norm)) {
+    // Honoraires juridiques (avocat, notaire, juriste) → 6222
+    if (/\b(avocat|notaire|juriste)\b/.test(norm)) {
       return {
         matched: true,
         type: 'charge',
         montant,
         devise: 'FCFA',
         moyen,
-        compte_debit: '631',
+        compte_debit: '6222',
         compte_credit: defaultTreasury,
-        libelle: `Frais bancaires et commissions - ${montant} FCFA`,
+        libelle: `Honoraires juridiques - ${montant} FCFA`,
         confiance,
         source: 'deterministic-rules',
-        rule_matched: 'charge-frais-bancaires'
+        rule_matched: 'charge-honoraires-juridiques'
       };
     }
 
-    // Honoraires et rémunérations d'intermédiaires
-    if (/\b(honoraires?|avocat|comptable|expert comptable|notaire|juriste|consultant|courtier)\b/.test(norm)) {
+    // Honoraires comptables et autres intermédiaires → 6221
+    if (/\b(honoraires?|comptable|expert comptable|consultant|courtier)\b/.test(norm)) {
       return {
         matched: true,
         type: 'charge',
         montant,
         devise: 'FCFA',
         moyen,
-        compte_debit: '622',
+        compte_debit: '6221',
         compte_credit: defaultTreasury,
-        libelle: `Honoraires et remunerations intermediaires - ${montant} FCFA`,
+        libelle: `Honoraires comptables - ${montant} FCFA`,
         confiance,
         source: 'deterministic-rules',
-        rule_matched: 'charge-honoraires'
+        rule_matched: 'charge-honoraires-comptables'
       };
     }
 
-    // Primes d'assurances
+    // Assurance véhicule → 6252
+    if (/\b(assurance\s+(vehicule|moto|voiture|auto|transport))\b/.test(norm)) {
+      return {
+        matched: true,
+        type: 'charge',
+        montant,
+        devise: 'FCFA',
+        moyen,
+        compte_debit: '6252',
+        compte_credit: defaultTreasury,
+        libelle: `Assurance vehicule - ${montant} FCFA`,
+        confiance,
+        source: 'deterministic-rules',
+        rule_matched: 'charge-assurance-vehicule'
+      };
+    }
+
+    // Assurance locaux / boutique / incendie → 6251
     if (/\b(assurance|assurances|prime d assurance)\b/.test(norm)) {
       return {
         matched: true,
@@ -739,44 +864,77 @@ export class AccountingEngine {
         montant,
         devise: 'FCFA',
         moyen,
-        compte_debit: '625',
+        compte_debit: '6251',
         compte_credit: defaultTreasury,
-        libelle: `Primes d assurances - ${montant} FCFA`,
+        libelle: `Assurance locaux - ${montant} FCFA`,
         confiance,
         source: 'deterministic-rules',
-        rule_matched: 'charge-assurance'
+        rule_matched: 'charge-assurance-locaux'
       };
     }
 
-    // Impôts, taxes directes et patentes
-    if (/\b(patente|taxe\s+municipale|taxe\s+de\s+voirie|taxes\s+mairie|vignette|impot\s+synthetique|impots?|mairie)\b/.test(norm)) {
+    // Patente et impôt synthétique → 6461
+    if (/\b(patente|impot\s+synthetique|impots?)\b/.test(norm)) {
       return {
         matched: true,
         type: 'charge',
         montant,
         devise: 'FCFA',
         moyen,
-        compte_debit: '646',
+        compte_debit: '6461',
         compte_credit: defaultTreasury,
-        libelle: `Impots et taxes directs, patente - ${montant} FCFA`,
+        libelle: `Patente et impots - ${montant} FCFA`,
         confiance,
         source: 'deterministic-rules',
-        rule_matched: 'charge-impots-taxes'
+        rule_matched: 'charge-patente'
+      };
+    }
+
+    // Taxes communales et municipales → 6462
+    if (/\b(taxe\s+municipale|taxe\s+de\s+voirie|taxes\s+mairie|vignette|mairie)\b/.test(norm)) {
+      return {
+        matched: true,
+        type: 'charge',
+        montant,
+        devise: 'FCFA',
+        moyen,
+        compte_debit: '6462',
+        compte_credit: defaultTreasury,
+        libelle: `Taxes communales et municipales - ${montant} FCFA`,
+        confiance,
+        source: 'deterministic-rules',
+        rule_matched: 'charge-taxes-municipales'
       };
     }
 
     // -------------------------------------------------------------
-    // VENTES & PRODUITS (CLASSE 7)
+    // VENTES & PRODUITS (CLASSE 7) – avec sous-comptes 7011/7061/7062/7063
     // -------------------------------------------------------------
     const isVente = /\b(vendu|vente|ventes|encaisse|encaissement|recu|recette|recettes|rentre|rentree|chiffre d affaires?|ca du jour|ca de|acompte client)\b/.test(norm);
     if (isVente) {
-      // Déterminer le compte de produit : 706 si prestation/couture/réparation/service, sinon 701
-      const isPrestation = /\b(prestation|prestations|couture|reparation|service|services|coiffure|consultation|boubou)\b/.test(norm);
-      const compte_credit = isPrestation ? '706' : '701';
-      const libelleType = isPrestation ? 'Prestations de services' : 'Vente de marchandises';
+      // Déterminer le sous-compte de produit précis
+      const isCouture = /\b(couture|boubou|confection)\b/.test(norm);
+      const isReparation = /\b(reparation)\b/.test(norm);
+      const isPrestation = /\b(prestation|prestations|service|services|coiffure|consultation)\b/.test(norm) || isCouture || isReparation;
 
-      // Déterminer le compte de débit : 411 si crédit, sinon trésorerie
-      const compte_debit = hasCredit ? '411' : defaultTreasury;
+      let compte_credit;
+      let libelleType;
+      if (isCouture) {
+        compte_credit = '7061';
+        libelleType = 'Prestations couture/confection';
+      } else if (isReparation) {
+        compte_credit = '7062';
+        libelleType = 'Prestations reparation';
+      } else if (isPrestation) {
+        compte_credit = '7063';
+        libelleType = 'Prestations de services';
+      } else {
+        compte_credit = '7011';
+        libelleType = 'Vente de marchandises';
+      }
+
+      // Compte de débit : 4111 si crédit client, sinon trésorerie
+      const compte_debit = hasCredit ? '4111' : defaultTreasury;
 
       return {
         matched: true,
@@ -789,45 +947,45 @@ export class AccountingEngine {
         libelle: `${libelleType} - ${montant} FCFA`,
         confiance,
         source: 'deterministic-rules',
-        rule_matched: isPrestation ? 'vente-prestations' : 'vente-marchandises'
+        rule_matched: isCouture ? 'vente-prestations-couture' : isReparation ? 'vente-prestations-reparation' : isPrestation ? 'vente-prestations' : 'vente-marchandises'
       };
     }
 
     // -------------------------------------------------------------
-    // ACHATS DE MARCHANDISES & FOURNITURES (CLASSE 6)
+    // ACHATS DE MARCHANDISES & FOURNITURES (CLASSE 6) – sous-comptes
     // -------------------------------------------------------------
 
-    // Fournitures de bureau consommables
+    // Fournitures de bureau consommables → 6041
     const hasAchatWord = /\b(achat|achete|achats)\b/.test(norm);
     const hasFournituresWord = /\b(papier|stylo|stylos|fourniture|fournitures|bureau|cahier|cahiers|encre|classeur|classeurs)\b/.test(norm);
     if (hasAchatWord && hasFournituresWord) {
-      const compte_credit = hasCredit ? '401' : defaultTreasury;
+      const compte_credit = hasCredit ? '4012' : defaultTreasury;
       return {
         matched: true,
         type: 'achat',
         montant,
         devise: 'FCFA',
         moyen,
-        compte_debit: '604',
+        compte_debit: '6041',
         compte_credit,
-        libelle: `Achat de fournitures - ${montant} FCFA`,
+        libelle: `Achat de fournitures de bureau - ${montant} FCFA`,
         confiance,
         source: 'deterministic-rules',
         rule_matched: 'achat-fournitures'
       };
     }
 
-    // Achat de marchandises pour revente (stock, réapprovisionnement, marché)
+    // Achat de marchandises pour revente → 6011
     const isAchatMarchandises = /\b(achat|achete|achats|stock|approvisionnement|approvisionnements|reapprovisionnement)\b/.test(norm);
     if (isAchatMarchandises) {
-      const compte_credit = hasCredit ? '401' : defaultTreasury;
+      const compte_credit = hasCredit ? '4011' : defaultTreasury;
       return {
         matched: true,
         type: 'achat',
         montant,
         devise: 'FCFA',
         moyen,
-        compte_debit: '601',
+        compte_debit: '6011',
         compte_credit,
         libelle: `Achat de marchandises - ${montant} FCFA`,
         confiance,
