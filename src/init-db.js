@@ -1,28 +1,20 @@
-import { getDb, initSchema, seedDefaultCompany, SYSCOHADA_ACCOUNTS } from './db.js';
+import { getDb, initSchema, seedDefaultCompany, SYSCOHADA_ACCOUNTS } from './postgres-db.js';
 
-console.log('--- Initialisation de la base de données xidmatech.db ---');
-
-try {
+async function main() {
   const db = getDb();
-
-  console.log('1. Création séquentielle du schéma...');
-  initSchema(db);
-  console.log('   Schéma créé avec succès.');
-
-  console.log('2. Insertion des données par défaut (Entreprise, Utilisateur, Comptes SYSCOHADA)...');
-  seedDefaultCompany(db);
-
-  const company = db.prepare('SELECT * FROM companies WHERE id = ?').get('demo-senegal');
-  const user = db.prepare('SELECT * FROM users WHERE id = ?').get('user-001');
-  const accountsCount = db.prepare('SELECT COUNT(*) as count FROM accounts WHERE company_id = ?').get('demo-senegal');
-
-  console.log(`   Entreprise : ${company?.name} (${company?.country}, ${company?.regime_tva})`);
-  console.log(`   Utilisateur : ${user?.name} (${user?.whatsapp_number}, ${user?.role})`);
-  console.log(`   Comptes SYSCOHADA insérés : ${accountsCount.count}/${SYSCOHADA_ACCOUNTS.length}`);
-
-  db.close();
-  console.log('--- Initialisation terminée avec succès ---');
-} catch (error) {
-  console.error('Erreur lors de l\'initialisation de la base :', error);
-  process.exit(1);
+  try {
+    await initSchema(db);
+    await seedDefaultCompany(db);
+    const { rows: [company] } = await db.query('SELECT * FROM companies WHERE id = $1', ['demo-senegal']);
+    const { rows: [user] } = await db.query('SELECT * FROM users WHERE id = $1', ['user-001']);
+    const { rows: [count] } = await db.query('SELECT COUNT(*) AS count FROM accounts WHERE company_id = $1', ['demo-senegal']);
+    console.log(`PostgreSQL prêt : ${company.name}; utilisateur ${user.name}; comptes SYSCOHADA ${count.count}/${SYSCOHADA_ACCOUNTS.length}.`);
+  } finally {
+    await db.end();
+  }
 }
+
+main().catch(error => {
+  console.error('Erreur lors de l’initialisation PostgreSQL :', error.message);
+  process.exitCode = 1;
+});

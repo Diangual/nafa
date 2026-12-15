@@ -18,7 +18,7 @@
        CHARTE GRAPHIQUE OFFICIELLE XIDMATECH SAS & NAFA SAAS
        Palette :
          - Vert Émeraude (NAFA SaaS)   : #0E9F6E
-         - Or Prestigieux (XidmaTech)   : #D4AF37
+         - Bleu de confiance            : #2563EB
          - Bleu Nuit Profond (Corporate): #0D1B2A
          - Gris Ardoise (Texte neutre)  : #5B6776
          - Gris Bordure                 : #D9DFE6
@@ -31,10 +31,10 @@
       --primary-light: #E8F8F2;
       --primary-glow: rgba(14, 159, 110, 0.22);
       
-      --accent: #D4AF37;
-      --accent-dark: #9A7B14;
-      --accent-light: #FDF9EA;
-      --accent-glow: rgba(212, 175, 55, 0.25);
+      --accent: #2563EB;
+      --accent-dark: #1D4ED8;
+      --accent-light: #EFF6FF;
+      --accent-glow: rgba(37, 99, 235, 0.2);
       
       --bg: #F3F5F8;
       --card-bg: #FFFFFF;
@@ -57,17 +57,17 @@
       --success-bg: #DEF7EC;
       --success-border: #84E1BC;
       
-      --warning: #D4AF37;
-      --warning-bg: #FEF9E7;
-      --warning-border: #F0DE96;
+      --warning: #2563EB;
+      --warning-bg: #EFF6FF;
+      --warning-border: #BFDBFE;
       
       --danger: #C62828;
       --danger-bg: #FDE8E8;
       --danger-border: #F8B4B4;
       
-      --info: #00897B;
-      --info-bg: #E6FFFA;
-      --info-border: #81E6D9;
+      --info: #2563EB;
+      --info-bg: #EFF6FF;
+      --info-border: #BFDBFE;
       
       --radius: 14px;
       --radius-sm: 8px;
@@ -84,10 +84,10 @@
       --primary-light: rgba(14, 159, 110, 0.18);
       --primary-glow: rgba(14, 159, 110, 0.35);
       
-      --accent: #D4AF37;
-      --accent-dark: #9A7B14;
-      --accent-light: rgba(212, 175, 55, 0.16);
-      --accent-glow: rgba(212, 175, 55, 0.35);
+      --accent: #60A5FA;
+      --accent-dark: #93C5FD;
+      --accent-light: rgba(37, 99, 235, 0.18);
+      --accent-glow: rgba(96, 165, 250, 0.3);
       
       --bg: #0D1B2A;
       --card-bg: #16283C;
@@ -110,17 +110,17 @@
       --success-bg: rgba(14, 159, 110, 0.2);
       --success-border: rgba(14, 159, 110, 0.4);
       
-      --warning: #FBBF24;
-      --warning-bg: rgba(212, 175, 55, 0.18);
-      --warning-border: rgba(212, 175, 55, 0.38);
+      --warning: #60A5FA;
+      --warning-bg: rgba(37, 99, 235, 0.18);
+      --warning-border: rgba(96, 165, 250, 0.38);
       
       --danger: #F87171;
       --danger-bg: rgba(198, 40, 40, 0.2);
       --danger-border: rgba(248, 113, 113, 0.38);
       
-      --info: #38BDF8;
-      --info-bg: rgba(0, 137, 123, 0.2);
-      --info-border: rgba(56, 189, 248, 0.38);
+      --info: #60A5FA;
+      --info-bg: rgba(37, 99, 235, 0.18);
+      --info-border: rgba(96, 165, 250, 0.38);
       
       --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
       --shadow: 0 4px 14px -2px rgba(0, 0, 0, 0.45);
@@ -384,7 +384,6 @@
       background-position: right -30px center;
       background-size: 170px;
       border: 1px solid var(--border);
-      border-left: 4px solid var(--primary);
       border-radius: var(--radius);
       padding: 1.35rem 1.75rem;
       margin-bottom: 1.5rem;
@@ -1119,7 +1118,7 @@
        ========================================================================== */
     footer {
       background: var(--card-bg);
-      border-top: 1px solid var(--border);
+      border: 1px solid var(--border);
       padding: 1.5rem 1.5rem;
       margin-top: auto;
       font-size: 0.85rem;
@@ -1189,9 +1188,234 @@
         align-items: flex-start;
       }
     }
+
+    body:not(.authenticated) > header,
+    body:not(.authenticated) > .nav-tabs,
+    body:not(.authenticated) > main,
+    body:not(.authenticated) > footer { display: none !important; }
+    body.authenticated > #auth-screen { display: none; }
+    .auth-screen {
+      min-height: 100vh; display: grid; place-items: center; padding: 1.5rem;
+      background: radial-gradient(circle at 20% 15%, var(--primary-light), transparent 38%), var(--bg);
+    }
+    .auth-card {
+      width: min(100%, 460px); padding: 2rem; border: 1px solid var(--border);
+      border-radius: var(--radius); background: var(--card-bg); box-shadow: var(--shadow-lg);
+    }
+    .auth-card h1 { margin: 1rem 0 0.35rem; font-size: 1.6rem; }
+    .auth-card p { color: var(--text-muted); margin-bottom: 1.25rem; }
+    .auth-card label { display: block; margin: 0.8rem 0 0.3rem; font-weight: 600; }
+    .auth-card input { width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--input-bg); color: var(--text); }
+    .auth-card button { margin-top: 1rem; }
+    #auth-error { min-height: 1.5rem; color: var(--danger); margin-top: 0.6rem; }
+    .auth-switch { border: 0; background: none; color: var(--primary-dark); cursor: pointer; text-decoration: underline; }
+
+    /* Finitions ergonomiques : navigation, lisibilité et petits écrans */
+    :root { --radius: 12px; --radius-sm: 8px; }
+    body { background-image: linear-gradient(180deg, rgba(14, 159, 110, 0.035), transparent 20rem); }
+    button, input, select, textarea { font: inherit; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid var(--primary-glow); outline-offset: 2px;
+    }
+    header { padding-top: 0.6rem; padding-bottom: 0.6rem; }
+    .header-container { gap: 0.75rem 1.25rem; }
+    .brand-logo-img { height: 36px; }
+    .company-pill { max-width: min(100%, 560px); }
+    nav.nav-tabs {
+      position: sticky; top: 61px; z-index: 40; background: var(--bg);
+      scrollbar-width: thin; scrollbar-color: var(--border) transparent;
+      padding-bottom: 0.25rem; margin-top: 0.75rem;
+    }
+    .tab-btn { min-height: 46px; padding: 0.65rem 1rem; }
+    .tab-btn.active { box-shadow: inset 0 -2px 0 var(--primary); }
+    main { margin-top: 1.25rem; }
+    .company-banner {
+      background-image: linear-gradient(100deg, var(--card-bg) 45%, rgba(14,159,110,0.06)), url('assets/isotype_nafa-saas_couleur.svg');
+      padding: 1.4rem 1.5rem;
+    }
+    .company-banner-content h2 { flex-wrap: wrap; font-size: clamp(1.1rem, 2vw, 1.4rem); }
+    .kpi-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr)); gap: 1rem; }
+    .kpi-card { padding: 1.2rem; }
+    .kpi-value { font-variant-numeric: tabular-nums; letter-spacing: -0.035em; overflow-wrap: anywhere; }
+    .btn { min-height: 42px; }
+    .table-container { scrollbar-width: thin; }
+    th { position: sticky; top: 0; z-index: 1; }
+    .auth-card { padding: clamp(1.4rem, 5vw, 2.25rem); }
+    .auth-card input { min-height: 46px; }
+
+    @media (max-width: 768px) {
+      header { position: relative; padding: 0.75rem 1rem; }
+      .header-container { align-items: stretch; }
+      .brand { gap: 0.7rem; }
+      .brand-logo-img { height: 32px; }
+      .brand-meta p { max-width: 52vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .header-controls { gap: 0.5rem; }
+      .company-pill { width: 100%; max-width: none; justify-content: flex-start; overflow-x: auto; border-radius: 10px; }
+      .theme-toggle-btn { flex: 1; justify-content: center; }
+      nav.nav-tabs { top: 0; margin: 0; padding: 0.35rem 0.75rem; background: var(--card-bg); border-bottom: 1px solid var(--border); }
+      .tab-btn { min-height: 44px; padding: 0.6rem 0.85rem; font-size: 0.82rem; }
+      main { margin: 1rem auto; padding: 0 1rem; }
+      .company-banner { background-size: 120px; padding: 1.1rem; }
+      .company-banner-actions { width: 100%; }
+      .company-banner-actions .btn { flex: 1 1 150px; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+      .kpi-card { padding: 0.9rem; }
+      .kpi-title { font-size: 0.78rem; }
+      .kpi-value { font-size: clamp(1.05rem, 4vw, 1.45rem); }
+      .table-container { border-radius: 10px; }
+      table { min-width: 640px; }
+      .toast-container { right: 1rem; bottom: 1rem; left: 1rem; }
+      .toast { max-width: none; }
+    }
+    @media (max-width: 420px) {
+      .brand-divider, .brand-meta { display: none; }
+      .kpi-grid { grid-template-columns: 1fr; }
+      .header-controls > .btn { flex: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    }
+
+    /* Accueil et tableau de bord : une hiérarchie plus nette et plus sobre */
+    .auth-screen {
+      padding: clamp(1rem, 4vw, 3rem);
+      background: radial-gradient(ellipse at 12% 12%, rgba(14,159,110,0.12), transparent 35%),
+                  radial-gradient(ellipse at 90% 88%, rgba(37,99,235,0.1), transparent 30%), var(--bg);
+    }
+    .auth-layout {
+      width: min(100%, 1080px); display: grid; grid-template-columns: 1.08fr 0.82fr;
+      align-items: center; gap: clamp(2rem, 6vw, 5rem); padding: clamp(1.25rem, 4vw, 3rem);
+      border: 1px solid var(--border); border-radius: 24px; background: var(--card-bg); box-shadow: var(--shadow-lg);
+    }
+    .auth-intro { padding: clamp(0.25rem, 2vw, 1rem); }
+    .auth-kicker, .welcome-eyebrow {
+      display: inline-flex; align-items: center; gap: 0.45rem; color: var(--primary);
+      font-size: 0.72rem; font-weight: 800; letter-spacing: 0.13em; text-transform: uppercase;
+    }
+    .auth-intro h1 {
+      margin: 1.2rem 0 1rem; font-size: clamp(2.25rem, 5vw, 3.8rem); line-height: 1.06;
+      letter-spacing: -0.055em; color: var(--text);
+    }
+    .auth-intro h1 span { color: var(--primary); }
+    .auth-intro > p { max-width: 480px; color: var(--text-muted); font-size: 1.03rem; line-height: 1.75; }
+    .auth-highlights { display: grid; gap: 0.8rem; margin: 1.8rem 0; }
+    .auth-highlights span { display: flex; align-items: center; gap: 0.85rem; color: var(--text); font-size: 0.91rem; font-weight: 600; }
+    .auth-highlights b { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; color: var(--primary); background: var(--primary-light); font-size: 0.75rem; }
+    .auth-trust { display: flex; align-items: center; gap: 0.55rem; color: var(--text-muted); font-size: 0.78rem; }
+    .auth-trust-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 4px var(--success-bg); }
+    .auth-card {
+      width: 100%; padding: clamp(1.4rem, 3vw, 2.2rem); border: 1px solid var(--border);
+      border-radius: 18px; box-shadow: var(--shadow); background: var(--card-bg);
+    }
+    .auth-card h1 { font-size: 1.45rem; letter-spacing: -0.03em; }
+    .auth-card p { line-height: 1.65; }
+    .auth-card label { font-size: 0.87rem; }
+    .auth-card input { transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+    .auth-card input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-glow); outline: 0; }
+    .auth-switch { min-height: 42px; text-decoration: none; }
+    .auth-switch:hover { color: var(--primary); text-decoration: underline; }
+
+    header { box-shadow: none; border-bottom: 1px solid var(--border); }
+    nav.nav-tabs {
+      width: fit-content; max-width: calc(100% - 2rem); margin: 0.8rem auto 0; padding: 0.35rem;
+      gap: 0.2rem; border: 1px solid var(--border); border-radius: 14px; background: var(--card-bg);
+      box-shadow: var(--shadow-sm); justify-content: center;
+    }
+    .tab-btn { border: 1px solid transparent; border-radius: 10px; padding: 0.65rem 0.95rem; }
+    .tab-btn.active { background: var(--primary-light); color: var(--primary-dark); border: 1px solid rgba(14,159,110,0.16); box-shadow: none; }
+    [data-theme="dark"] .tab-btn.active { color: #6EE7B7; background: rgba(14,159,110,0.16); border-color: rgba(52,211,153,0.28); }
+    main { max-width: 1180px; margin-top: 1rem; }
+    .company-banner {
+      min-height: 164px; align-items: center; padding: 1.35rem 1.6rem;
+      background-image: radial-gradient(ellipse at 95% 30%, rgba(14,159,110,0.11), transparent 42%),
+                        url('assets/isotype_nafa-saas_couleur.svg');
+      background-repeat: no-repeat; background-position: right 1.2rem center; background-size: 142px;
+      border: 1px solid rgba(14,159,110,0.38); border-radius: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .company-banner-content h2 { display: block; margin-top: 0.4rem; font-size: clamp(1.2rem, 2.1vw, 1.65rem); line-height: 1.25; }
+    #banner-company-name { color: var(--primary); }
+    .welcome-context { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; margin-top: 0.65rem; }
+    .welcome-context p { margin: 0; font-size: 0.82rem; }
+    .company-banner-actions { align-self: flex-end; }
+    .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.8rem; margin-bottom: 1.1rem; }
+    .kpi-card {
+      min-width: 0; min-height: 124px; padding: 0.95rem 1rem; gap: 0.35rem;
+      border: 1px solid color-mix(in srgb, var(--kpi-color, var(--primary)) 28%, var(--border));
+      border-radius: 12px; box-shadow: var(--shadow-sm); background: var(--card-bg);
+    }
+    .kpi-card::before { display: none; }
+    .kpi-card:hover { border-color: var(--kpi-color, var(--primary)); box-shadow: var(--shadow); transform: translateY(-2px); }
+    .kpi-header { gap: 0.5rem; }
+    .kpi-title { font-size: 0.76rem; line-height: 1.35; }
+    .kpi-icon { width: 34px; height: 34px; border-radius: 10px; }
+    .kpi-value { font-size: clamp(1.15rem, 1.6vw, 1.55rem); line-height: 1.2; }
+    .kpi-sub { font-size: 0.73rem; line-height: 1.4; }
+    .income-hero-card { border-color: color-mix(in srgb, var(--hero-color, var(--primary)) 32%, var(--border)); }
+    .income-progress-container, .table-container, .form-section, .report-card {
+      border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-sm);
+    }
+
+    @media (max-width: 900px) {
+      .auth-layout { grid-template-columns: 1fr 0.9fr; gap: 1.5rem; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      nav.nav-tabs { max-width: 100%; }
+      .tab-btn { padding: 0.6rem 0.7rem; font-size: 0.8rem; }
+    }
+    @media (max-width: 680px) {
+      .auth-layout { max-width: 480px; grid-template-columns: 1fr; gap: 1rem; padding: 1rem; border-radius: 18px; }
+      .auth-intro { padding: 0.5rem 0.4rem 0; }
+      .auth-intro h1 { margin: 0.75rem 0 0.55rem; font-size: 2rem; }
+      .auth-intro > p { font-size: 0.88rem; }
+      .auth-highlights, .auth-trust { display: none; }
+      .auth-card { padding: 1.35rem; }
+      nav.nav-tabs { width: calc(100% - 1.25rem); justify-content: flex-start; border-radius: 12px; }
+      .tab-btn { flex: 0 0 auto; }
+      .company-banner { min-height: 0; padding: 1rem; background-size: 95px; background-position: right 0.4rem top 0.5rem; }
+      .company-banner-content { max-width: 100%; padding-right: 2.2rem; }
+      .welcome-context { align-items: flex-start; flex-direction: column; gap: 0.4rem; }
+      .company-banner-actions { width: 100%; align-self: stretch; }
+      .company-banner-actions .btn { flex: 1 1 130px; }
+      .kpi-grid { gap: 0.65rem; }
+      .kpi-card { min-height: 112px; padding: 0.8rem; }
+    }
   </style>
 </head>
 <body>
+
+  <section id="auth-screen" class="auth-screen" aria-label="Connexion à NAFA">
+    <div class="auth-layout">
+      <div class="auth-intro">
+        <span class="auth-kicker">NAFA · GESTION COMPTABLE</span>
+        <h1>Votre entreprise,<br><span>en pleine maîtrise.</span></h1>
+        <p>Une comptabilité claire, des indicateurs utiles et un espace sécurisé pour piloter votre activité selon le référentiel SYSCOHADA révisé.</p>
+        <div class="auth-highlights">
+          <span><b>01</b> Suivi de trésorerie en temps réel</span>
+          <span><b>02</b> Écritures comptables simplifiées</span>
+          <span><b>03</b> Données isolées par entreprise</span>
+        </div>
+        <div class="auth-trust"><span class="auth-trust-dot"></span> Votre espace professionnel, accessible en toute sécurité</div>
+      </div>
+      <form id="auth-form" class="auth-card">
+      <img src="assets/nafa-saas_horizontal_sur-fond-clair.svg" alt="NAFA" style="width:190px; max-width:100%;">
+      <h1 id="auth-title">Connexion à votre espace</h1>
+      <p id="auth-description">Connectez-vous pour accéder aux données de votre entreprise.</p>
+      <div id="auth-register-fields" hidden>
+        <label for="auth-name">Votre nom</label>
+        <input id="auth-name" name="name" autocomplete="name" maxlength="120">
+        <label for="auth-company">Nom de l’entreprise</label>
+        <input id="auth-company" name="companyName" autocomplete="organization" maxlength="160">
+      </div>
+      <label for="auth-email">Adresse e-mail</label>
+      <input id="auth-email" name="email" type="email" autocomplete="username" required maxlength="254">
+      <label for="auth-password">Mot de passe</label>
+      <input id="auth-password" name="password" type="password" autocomplete="current-password" required minlength="12" maxlength="128">
+      <div id="auth-error" role="alert"></div>
+      <button id="auth-submit" type="submit" class="btn btn-primary" style="width:100%;">Se connecter</button>
+      <button id="auth-toggle" type="button" class="auth-switch" style="width:100%;">Créer un compte entreprise</button>
+      </form>
+    </div>
+  </section>
 
   <!-- ==========================================================================
        EN-TÊTE FIXE AVEC LOGO OFFICIEL NAFA SAAS & CONTRÔLES
@@ -1228,6 +1452,7 @@
           <span id="theme-icon">🌙</span>
           <span id="theme-label" style="font-size:0.8rem;">Mode Nuit</span>
         </button>
+        <button class="btn btn-secondary" onclick="logout()" style="font-size:0.8rem; padding:0.5rem 0.75rem;">Déconnexion</button>
       </div>
     </div>
   </header>
@@ -1235,7 +1460,7 @@
   <!-- ==========================================================================
        ONGLETS DE NAVIGATION
        ========================================================================== -->
-  <nav class="nav-tabs">
+    <nav class="nav-tabs" aria-label="Navigation principale">
     <button class="tab-btn active" onclick="switchTab('dashboard')">📊 Tableau de bord</button>
     <button class="tab-btn" onclick="switchTab('messages')">💬 Messages rapides</button>
     <button class="tab-btn" onclick="switchTab('entries')">📑 Écritures</button>
@@ -1250,13 +1475,14 @@
     <div id="tab-dashboard" class="tab-content active">
       
       <!-- BANNIÈRE D'ACCUEIL AVEC FILIGRANE CAURI & RÉGIME FISCAL -->
-      <div class="company-banner">
+      <section class="company-banner" aria-labelledby="home-welcome-title">
         <div class="company-banner-content">
-          <h2>
-            <span id="banner-company-name">Boutique Dakar SARL</span>
+          <span class="welcome-eyebrow">VOTRE ESPACE DE GESTION</span>
+          <h2 id="home-welcome-title">Bienvenue chez <span id="banner-company-name">Boutique Dakar SARL</span></h2>
+          <div class="welcome-context">
             <span id="banner-tva-badge" class="badge badge-success" style="font-size:0.75rem;">Régime : Non-assujetti (Franchise)</span>
-          </h2>
-          <p id="banner-company-details">🇸🇳 Sénégal • Devise : FCFA • Dirigeant : Ibrahima Sow • SYSCOHADA Révisé</p>
+            <p id="banner-company-details">🇸🇳 Sénégal • Devise : FCFA • Dirigeant : Ibrahima Sow • SYSCOHADA Révisé</p>
+          </div>
         </div>
         <div class="company-banner-actions">
           <button class="btn btn-secondary" onclick="switchTab('company')" style="font-size:0.85rem; padding:0.5rem 1rem;">
@@ -1266,7 +1492,7 @@
             🔄 Actualiser
           </button>
         </div>
-      </div>
+      </section>
 
       <!-- GRILLE DE 8 KPIS ENRICHIS CHARTE GRAPHIQUE -->
       <div class="kpi-grid">
@@ -1281,7 +1507,7 @@
         </div>
 
         <!-- 2. Banque & Wave -->
-        <div class="kpi-card" style="--kpi-color: #00897B;">
+        <div class="kpi-card" style="--kpi-color: #2563EB;">
           <div class="kpi-header">
             <span class="kpi-title">Banque & Mobile (521)</span>
             <div class="kpi-icon" style="background:var(--info-bg); color:var(--info);">🏦</div>
@@ -1291,7 +1517,7 @@
         </div>
 
         <!-- 3. Chiffre d'Affaires -->
-        <div class="kpi-card" style="--kpi-color: #D4AF37;">
+        <div class="kpi-card" style="--kpi-color: #2563EB;">
           <div class="kpi-header">
             <span class="kpi-title">Chiffre d'Affaires</span>
             <div class="kpi-icon" style="background:var(--warning-bg); color:var(--accent-dark);">📈</div>
@@ -1301,7 +1527,7 @@
         </div>
 
         <!-- 4. Charges d'Exploitation -->
-        <div class="kpi-card" style="--kpi-color: #C62828;">
+        <div class="kpi-card" style="--kpi-color: #2563EB;">
           <div class="kpi-header">
             <span class="kpi-title">Charges d'Exploitation</span>
             <div class="kpi-icon" style="background:var(--danger-bg); color:var(--danger);">📉</div>
@@ -1321,7 +1547,7 @@
         </div>
 
         <!-- 6. Immobilisations & Matériel -->
-        <div class="kpi-card" style="--kpi-color: #D4AF37;">
+        <div class="kpi-card" style="--kpi-color: #2563EB;">
           <div class="kpi-header">
             <span class="kpi-title">Immobilisations (Cl. 2)</span>
             <div class="kpi-icon" style="background:var(--warning-bg); color:var(--accent-dark);">🏢</div>
@@ -1331,7 +1557,7 @@
         </div>
 
         <!-- 7. Créances & Dettes -->
-        <div class="kpi-card" style="--kpi-color: #00897B;">
+        <div class="kpi-card" style="--kpi-color: #2563EB;">
           <div class="kpi-header">
             <span class="kpi-title">Créances Clients (411)</span>
             <div class="kpi-icon" style="background:var(--info-bg); color:var(--info);">🤝</div>
@@ -1534,19 +1760,19 @@
 
       <!-- COMPTE DE RÉSULTAT HERO -->
       <div class="income-hero">
-        <div class="income-hero-card" style="border-top: 4px solid var(--primary);">
+        <div class="income-hero-card" style="--hero-color: var(--primary);">
           <span style="font-size:0.8rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Total Produits (Cl. 7)</span>
           <div id="hero-revenues" style="font-size:1.85rem; font-weight:800; color:var(--primary); margin:0.4rem 0;">0 FCFA</div>
           <span style="font-size:0.8rem; color:var(--text-muted);">Ventes de marchandises & prestations</span>
         </div>
 
-        <div class="income-hero-card" style="border-top: 4px solid var(--danger);">
+        <div class="income-hero-card" style="--hero-color: var(--info);">
           <span style="font-size:0.8rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Total Charges (Cl. 6)</span>
-          <div id="hero-expenses" style="font-size:1.85rem; font-weight:800; color:var(--danger); margin:0.4rem 0;">0 FCFA</div>
+          <div id="hero-expenses" style="font-size:1.85rem; font-weight:800; color:var(--info); margin:0.4rem 0;">0 FCFA</div>
           <span style="font-size:0.8rem; color:var(--text-muted);">Achats, loyers, salaires, services</span>
         </div>
 
-        <div class="income-hero-card" style="border-top: 4px solid var(--accent);">
+        <div class="income-hero-card" style="--hero-color: var(--accent);">
           <span style="font-size:0.8rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Résultat d'Exploitation</span>
           <div id="hero-net-profit" style="font-size:1.85rem; font-weight:800; color:var(--text); margin:0.4rem 0;">0 FCFA</div>
           <span id="hero-net-margin" style="font-size:0.8rem; font-weight:700; color:var(--primary);">🟢 Équilibre</span>
@@ -1564,7 +1790,7 @@
               </tr>
             </thead>
             <tbody id="income-revenues-tbody"></tbody>
-            <tfoot id="income-revenues-tfoot" style="font-weight:800; border-top:2px solid var(--border);"></tfoot>
+            <tfoot id="income-revenues-tfoot" style="font-weight:800; border:2px solid var(--border);"></tfoot>
           </table>
         </div>
 
@@ -1577,7 +1803,7 @@
               </tr>
             </thead>
             <tbody id="income-expenses-tbody"></tbody>
-            <tfoot id="income-expenses-tfoot" style="font-weight:800; border-top:2px solid var(--border);"></tfoot>
+            <tfoot id="income-expenses-tfoot" style="font-weight:800; border:2px solid var(--border);"></tfoot>
           </table>
         </div>
       </div>
@@ -1605,7 +1831,7 @@
               </tr>
             </thead>
             <tbody id="trial-balance-tbody"></tbody>
-            <tfoot id="trial-balance-tfoot" style="font-weight:800; background:var(--table-foot); border-top:2px solid var(--border);"></tfoot>
+            <tfoot id="trial-balance-tfoot" style="font-weight:800; background:var(--table-foot); border:2px solid var(--border);"></tfoot>
           </table>
         </div>
       </div>
@@ -1808,6 +2034,86 @@
        SCRIPT LOGIQUE ET CLIENT REST COMPLET
        ========================================================================== -->
   <script>
+    let isRegistrationMode = false;
+    const nativeFetch = window.fetch.bind(window);
+    window.fetch = async (...args) => {
+      const response = await nativeFetch(...args);
+      const requestedUrl = String(args[0]?.url || args[0] || '');
+      if (response.status === 401 && requestedUrl.includes('/api/') &&
+          !requestedUrl.includes('/api/auth/login') && !requestedUrl.includes('/api/auth/register') &&
+          document.body.classList.contains('authenticated')) {
+        showAuthentication();
+      }
+      return response;
+    };
+
+    function setAuthMode(registerMode) {
+      isRegistrationMode = registerMode;
+      document.getElementById('auth-register-fields').hidden = !registerMode;
+      document.getElementById('auth-name').required = registerMode;
+      document.getElementById('auth-company').required = registerMode;
+      document.getElementById('auth-title').textContent = registerMode ? 'Créer votre espace entreprise' : 'Connexion à votre espace';
+      document.getElementById('auth-description').textContent = registerMode
+        ? 'Un espace privé et un plan comptable seront créés pour votre entreprise.'
+        : 'Connectez-vous pour accéder aux données de votre entreprise.';
+      document.getElementById('auth-submit').textContent = registerMode ? 'Créer mon compte' : 'Se connecter';
+      document.getElementById('auth-toggle').textContent = registerMode ? 'J’ai déjà un compte' : 'Créer un compte entreprise';
+      document.getElementById('auth-password').autocomplete = registerMode ? 'new-password' : 'current-password';
+      document.getElementById('auth-error').textContent = '';
+    }
+
+    function showAuthentication() {
+      document.body.classList.remove('authenticated');
+      setAuthMode(false);
+    }
+
+    async function initializeAuthentication() {
+      const response = await fetch('/api/auth/me');
+      if (!response.ok) return showAuthentication();
+      const data = await response.json();
+      document.body.classList.add('authenticated');
+      const companySubtitle = document.getElementById('header-company-subtitle');
+      if (companySubtitle && data.company?.name) companySubtitle.textContent = data.company.name;
+      initTheme();
+      renderTestMessages();
+      loadDashboard();
+      loadCompanyForm();
+    }
+
+    async function logout() {
+      await fetch('/api/auth/logout', { method: 'POST' });
+      showAuthentication();
+    }
+
+    document.getElementById('auth-toggle').addEventListener('click', () => setAuthMode(!isRegistrationMode));
+    document.getElementById('auth-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const errorBox = document.getElementById('auth-error');
+      const submit = document.getElementById('auth-submit');
+      submit.disabled = true;
+      errorBox.textContent = '';
+      const form = new FormData(event.currentTarget);
+      const payload = Object.fromEntries(form.entries());
+      try {
+        const response = await fetch(isRegistrationMode ? '/api/auth/register' : '/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Connexion impossible.');
+        document.body.classList.add('authenticated');
+        if (result.user?.companyName) document.getElementById('header-company-subtitle').textContent = result.user.companyName;
+        else if (result.company?.name) document.getElementById('header-company-subtitle').textContent = result.company.name;
+        await loadDashboard();
+        await loadCompanyForm();
+      } catch (error) {
+        errorBox.textContent = error.message;
+      } finally {
+        submit.disabled = false;
+      }
+    });
+
     // ==========================================
     // GESTION DU MODE JOUR / NUIT (DARK/LIGHT)
     // ==========================================
@@ -2590,10 +2896,7 @@
 
     // Initialisation au chargement de la page
     window.addEventListener('DOMContentLoaded', () => {
-      initTheme();
-      renderTestMessages();
-      loadDashboard();
-      loadCompanyForm();
+      initializeAuthentication().catch(() => showAuthentication());
     });
   </script>
 </body>

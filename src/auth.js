@@ -1,0 +1,119 @@
+import { randomBytes, scryptSync, timingSafeEqual, createHash } from 'node:crypto';
+import { SYSCOHADA_ACCOUNTS } from './syscohada.js';
+import { getRow, query, withTransaction } from './postgres-db.js';
+
+const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
+const PASSWORD_BYTES = 64;
+const DUMMY_PASSWORD_HASH = hashPassword('dummy-password-value', 'nafa-login-salt');
+
+function normalizeEmail(value) {
+  return typeof value === 'string' ? value.trim().toLowerCase() : '';
+}
+
+function hashPassword(password, salt = randomBytes(16).toString('hex')) {
+  return `${salt}:${scryptSync(password, salt, PASSWORD_BYTES).toString('hex')}`;
+}
+
+function verifyPassword(password, storedHash) {
+  if (typeof storedHash !== 'string') return false;
+  const [salt, expectedHex] = storedHash.split(':');
+  if (!salt || !expectedHex) return false;
+  const expected = Buffer.from(expectedHex, 'hex');
+  const actual = scryptSync(password, salt, PASSWORD_BYTES);
+  return expected.length === actual.length && timingSafeEqual(expected, actual);
+}
+
+export function tokenHash(token) {
+  return createHash('sha256').update(token).digest('hex');
+}
+
+export function getSessionToken(req) {
+  const cookie = (req.headers.cookie || '').split(';').map(part => part.trim())
+    .find(part => part.startsWith('nafa_session='));
+  if (!cookie) return null;
+  try { return decodeURIComponent(cookie.slice('nafa_session='.length)); } catch { return null; }
+}
+
+export function sessionCookie(token, maxAgeSeconds = SESSION_TTL_MS / 1000) {
+  const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
+  return `nafa_session=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAgeSeconds}${secure}`;
+}
+
+export async function createSession(db, userId) {
+  const token = randomBytes(32).toString('base64url');
+  const expiresAt = new Date(Date.now() + SESSION_TTL_MS).toISOString();
+  await query(db, 'DELETE FROM auth_sessions WHERE expires_at <= ?', [new Date().toISOString()]);
+  await query(db, 'INSERT INTO auth_sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)',
+    [tokenHash(token), userId, expiresAt]);
+  return { token, expiresAt };
+}
+
+export async function findSession(db, token) {
+  if (!token) return null;
+  return await getRow(db, `
+    SELECT u.id AS user_id, u.email, u.name, u.role, u.company_id,
+           c.name AS company_name, s.expires_at
+    FROM auth_sessions s JOIN users u ON u.id = s.user_id
+    JOIN companies c ON c.id = u.company_id
+    WHERE s.token_hash = ? AND s.expires_at > ?
+  `, [tokenHash(token), new Date().toISOString()]);
+}
+
+export async function revokeSession(db, token) {
+  if (token) await query(db, 'DELETE FROM auth_sessions WHERE token_hash = ?', [tokenHash(token)]);
+}
+
+export async function registerAccount(db, { email, password, name, companyName }) {
+  const normalizedEmail = normalizeEmail(email);
+  const cleanName = typeof name === 'string' ? name.trim() : '';
+  const cleanCompany = typeof companyName === 'string' ? companyName.trim() : '';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail) || normalizedEmail.length > 254) {
+    throw new Error('Adresse e-mail invalide.');
+  }
+  if (typeof password !== 'string' || password.length < 12 || password.length > 128) {
+    throw new Error('Le mot de passe doit contenir entre 12 et 128 caractères.');
+  }
+  if (!cleanName || cleanName.length > 120 || !cleanCompany || cleanCompany.length > 160) {
+    throw new Error('Le nom du responsable et celui de l’entreprise sont obligatoires.');
+  }
+
+  const companyId = `company-${randomBytes(16).toString('hex')}`;
+  const userId = `user-${randomBytes(16).toString('hex')}`;
+  const passwordHash = hashPassword(password);
+  try {
+    await withTransaction(db, async tx => {
+      await query(tx, 'INSERT INTO companies (id, name, country, regime_tva) VALUES (?, ?, ?, ?)',
+        [companyId, cleanCompany, 'Sénégal', 'non-assujetti']);
+      await query(tx, `INSERT INTO users
+        (id, company_id, whatsapp_number, name, role, email, password_hash)
+        VALUES (?, ?, ?, ?, 'owner', ?, ?)`,
+      [userId, companyId, '', cleanName, normalizedEmail, passwordHash]);
+      for (const account of SYSCOHADA_ACCOUNTS) {
+        await query(tx, `INSERT INTO accounts (company_id, code, label, class, type)
+          VALUES (?, ?, ?, ?, ?)`,
+        [companyId, account.code, account.label, Number(account.code[0]), account.type]);
+      }
+    });
+  } catch (error) {
+    if (error.code === '23505') throw new Error('Impossible de créer le compte avec ces informations.');
+    throw error;
+  }
+  return { userId, companyId, companyName: cleanCompany, email: normalizedEmail, name: cleanName };
+}
+
+export async function authenticateAccount(db, { email, password }) {
+  const normalizedEmail = normalizeEmail(email);
+  if (typeof password !== 'string' || password.length > 128) return null;
+  const user = await getRow(db, `
+    SELECT u.id, u.email, u.name, u.role, u.company_id, u.password_hash,
+           c.name AS company_name
+    FROM users u JOIN companies c ON c.id = u.company_id WHERE u.email = ?
+  `, [normalizedEmail]);
+  const valid = user ? verifyPassword(password, user.password_hash)
+    : verifyPassword(password, DUMMY_PASSWORD_HASH);
+  if (!user || !valid) return null;
+  return {
+    userId: user.id, companyId: user.company_id, companyName: user.company_name,
+    email: user.email, name: user.name, role: user.role
+  };
+}

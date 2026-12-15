@@ -23,7 +23,7 @@ Entreprise de démonstration configurée : **Boutique Dakar SARL** (Dakar, Sén�
 
 - **Runtime** : Node.js 22 (`"type": "module"`)
 - **Serveur API** : Express 4 (`express`)
-- **Base de données** : SQLite synchrone via `better-sqlite3` (pas de callbacks, exécution séquentielle, transactions atomiques ACID)
+- **Database** : PostgreSQL 17 with Docker Compose and the asynchronous pg driver.
 - **Configuration** : `dotenv` pour le chargement des variables d'environnement (`.env`)
 - **Repli IA Multi-Fournisseurs** :
   - Google Gemini via fetch natif Node 22 (sans dépendance superflue)
@@ -34,7 +34,7 @@ Entreprise de démonstration configurée : **Boutique Dakar SARL** (Dakar, Sén�
 
 ---
 
-## 3. Plan de comptes SYSCOHADA étendu (32 comptes)
+## 3. Plan de comptes SYSCOHADA étendu (96 comptes)
 
 Le plan comptable couvre l'ensemble des opérations de la vie des affaires d'une TPE/PME de l'espace OHADA :
 
@@ -112,10 +112,14 @@ Le moteur de règles et le LLM reconnaissent automatiquement :
 
 ---
 
+## Local PostgreSQL with Docker Compose
+
+NAFA uses PostgreSQL in a local container. Configure the PostgreSQL values from .env.example in .env, then run `docker compose up -d postgres`. If you have an existing SQLite database, run `npm run migrate:sqlite` before initializing or starting NAFA; the migration reads SQLite without changing it and refuses to merge into a PostgreSQL database that already contains business data. For a new installation, run `npm run init-db` instead. Then start the app with `npm start`.
+
 ## 5. Démarrage et commandes
 
 ```bash
-# Initialiser la base de données (32 comptes SYSCOHADA)
+# Initialiser la base de données (96 comptes SYSCOHADA)
 npm run init-db
 
 # Remettre à zéro les opérations comptables
@@ -131,3 +135,14 @@ npm test
 npm start
 # -> Accessible sur http://localhost:5000
 ```
+
+## 6. Authentification et espaces d'entreprise
+
+Au premier démarrage, créez un compte depuis l'écran d'accueil avec votre nom, le nom de l'entreprise, une adresse e-mail et un mot de passe d'au moins 12 caractères. Chaque inscription crée un espace d'entreprise distinct et initialise son propre plan de comptes SYSCOHADA.
+
+- Les routes de données nécessitent une session ; `/api/health`, `/api/auth/register` et `/api/auth/login` sont publiques.
+- Le cookie de session est `HttpOnly`, `SameSite=Strict`, stocké côté serveur sous forme de condensat et expire après 12 heures. En production, `NODE_ENV=production` active l'attribut `Secure` : le service doit alors être publié derrière HTTPS.
+- Les requêtes de données prennent leur entreprise depuis la session authentifiée, jamais depuis un identifiant d'entreprise fourni par le navigateur.
+- Les comptes de démonstration historiques restent dans la base locale ; ils ne sont pas accessibles aux nouveaux comptes.
+
+Les comptes créés avant cette évolution n'ont pas encore d'identifiants de connexion. Il faut définir une procédure de migration contrôlée avant de leur donner accès aux données existantes.

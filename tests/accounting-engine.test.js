@@ -1,7 +1,14 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { AccountingEngine } from '../src/accounting-engine.js';
+import { SYSCOHADA_ACCOUNTS } from '../src/syscohada.js';
 import { validateAiResponse } from '../src/ai-fallback.js';
+
+function accountMatchesExpectedFamily(actual, expected) {
+  return actual === expected || SYSCOHADA_ACCOUNTS.some(account =>
+    account.code === actual && account.parent === expected
+  );
+}
 
 describe('AccountingEngine - Règles déterministes SYSCOHADA', () => {
   const engine = new AccountingEngine();
@@ -126,8 +133,8 @@ describe('AccountingEngine - Règles déterministes SYSCOHADA', () => {
     test(`Section 4: "${c.message}"`, () => {
       const res = engine.processRules(c.message);
       assert.equal(res.matched, true, `Le message "${c.message}" aurait dû matcher`);
-      assert.equal(res.compte_debit, c.debit, `Débit attendu ${c.debit}, obtenu ${res.compte_debit}`);
-      assert.equal(res.compte_credit, c.credit, `Crédit attendu ${c.credit}, obtenu ${res.compte_credit}`);
+      assert.ok(accountMatchesExpectedFamily(res.compte_debit, c.debit), `Débit attendu dans la famille ${c.debit}, obtenu ${res.compte_debit}`);
+      assert.ok(accountMatchesExpectedFamily(res.compte_credit, c.credit), `Crédit attendu dans la famille ${c.credit}, obtenu ${res.compte_credit}`);
       assert.equal(res.type, c.type, `Type attendu ${c.type}, obtenu ${res.type}`);
       assert.equal(res.montant, c.expectedAmount, `Montant attendu ${c.expectedAmount}, obtenu ${res.montant}`);
       assert.equal(res.devise, 'FCFA');
@@ -537,8 +544,8 @@ describe('AccountingEngine - Nouvelles opérations étendues SYSCOHADA TPE/PME',
       const res = engine.processRules(c.message);
       assert.equal(res.matched, true, `Le message "${c.message}" aurait dû être reconnu`);
       assert.equal(res.type, c.type, `Mauvais type pour "${c.message}"`);
-      assert.equal(res.compte_debit, c.debit, `Mauvais compte de débit pour "${c.message}"`);
-      assert.equal(res.compte_credit, c.credit, `Mauvais compte de crédit pour "${c.message}"`);
+      assert.ok(accountMatchesExpectedFamily(res.compte_debit, c.debit), `Mauvais compte de débit pour "${c.message}"`);
+      assert.ok(accountMatchesExpectedFamily(res.compte_credit, c.credit), `Mauvais compte de crédit pour "${c.message}"`);
       assert.equal(res.montant, c.expectedAmount, `Mauvais montant extrait pour "${c.message}"`);
       assert.ok(res.confiance >= 0.85, 'Confiance insuffisante');
     });

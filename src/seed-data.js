@@ -1,4 +1,4 @@
-import { getDb, initSchema, seedDefaultCompany, insertJournalEntry, DEMO_COMPANY_ID } from './db.js';
+import { getDb, initSchema, seedDefaultCompany, insertJournalEntry, DEMO_COMPANY_ID, getRow, query, withTransaction } from './postgres-db.js';
 import { AccountingEngine } from './accounting-engine.js';
 
 export const SEED_MESSAGES = [
@@ -29,22 +29,21 @@ export const SEED_MESSAGES = [
  * Relançable sans doublons
  * @param {Database.Database} [customDb]
  */
-export function runSeed(customDb) {
+export async function runSeed(customDb) {
   const db = customDb || getDb();
-  initSchema(db);
-  seedDefaultCompany(db);
+  await initSchema(db);
+  await seedDefaultCompany(db);
 
   console.log('--- Nettoyage des anciennes écritures de démonstration ---');
-  const cleanTx = db.transaction(() => {
-    db.prepare(`
+  await withTransaction(db, async tx => {
+    await query(tx, `
       DELETE FROM journal_lines 
       WHERE entry_id IN (SELECT id FROM journal_entries WHERE company_id = ?)
-    `).run(DEMO_COMPANY_ID);
+    `, [DEMO_COMPANY_ID]);
 
-    db.prepare('DELETE FROM journal_entries WHERE company_id = ?').run(DEMO_COMPANY_ID);
-    db.prepare('DELETE FROM conversations WHERE company_id = ?').run(DEMO_COMPANY_ID);
+    await query(tx, 'DELETE FROM journal_entries WHERE company_id = ?', [DEMO_COMPANY_ID]);
+    await query(tx, 'DELETE FROM conversations WHERE company_id = ?', [DEMO_COMPANY_ID]);
   });
-  cleanTx();
 
   console.log('--- Traitement des 20 messages de démonstration ---');
   const engine = new AccountingEngine();
@@ -85,7 +84,7 @@ export function runSeed(customDb) {
       }
     ];
 
-    insertJournalEntry(db, {
+    await insertJournalEntry(db, {
       id: entryId,
       company_id: DEMO_COMPANY_ID,
       entry_date: entryDate,
@@ -104,14 +103,14 @@ export function runSeed(customDb) {
   }
 
   // Vérification de la balance générale
-  const balanceRow = db.prepare(`
+  const balanceRow = await getRow(db, `
     SELECT 
       COALESCE(SUM(debit_amount), 0) AS total_debit,
       COALESCE(SUM(credit_amount), 0) AS total_credit
     FROM journal_lines jl
     JOIN journal_entries je ON je.id = jl.entry_id
     WHERE je.company_id = ?
-  `).get(DEMO_COMPANY_ID);
+  `, [DEMO_COMPANY_ID]);
 
   const totalDebit = Number(balanceRow.total_debit);
   const totalCredit = Number(balanceRow.total_credit);
@@ -125,9 +124,7 @@ export function runSeed(customDb) {
   console.log(`Balance équilibrée            : ${isBalanced ? 'OUI (VALIDÉE)' : 'NON (ERREUR)'}`);
   console.log('===================================================\n');
 
-  if (!customDb) {
-    db.close();
-  }
+  if (!customDb) await db.end();
 
   return {
     successCount,
@@ -142,7 +139,7 @@ export function runSeed(customDb) {
 // Exécution directe via CLI
 if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}` || process.argv[1]?.endsWith('seed-data.js')) {
   try {
-    const result = runSeed();
+    const result = await runSeed();
     if (result.successCount !== 20 || result.unrecognizedCount !== 0 || !result.isBalanced || result.totalDebit !== 883000) {
       console.error('Échec des critères d\'acceptation du seed !');
       process.exit(1);

@@ -8,8 +8,10 @@
     "start": "node src/server.js",
     "reset": "node src/reset-db.js",
     "init-db": "node src/init-db.js",
+    "migrate:sqlite": "node src/migrate-sqlite-to-postgres.js",
     "seed": "node src/seed-data.js",
-    "test": "node --test tests/accounting-engine.test.js tests/api.test.js"
+    "test": "node --test tests/accounting-engine.test.js tests/api.test.js test_nlp_eval.js",
+    "test:nlp": "node --test test_nlp_eval.js"
   },
   "keywords": [
     "comptabilite",
@@ -17,14 +19,16 @@
     "ohada",
     "saas",
     "express",
-    "sqlite"
+    "postgresql"
   ],
   "author": "Antigravity Senior Engineer",
   "license": "MIT",
   "dependencies": {
     "@anthropic-ai/sdk": "^0.39.0",
-    "better-sqlite3": "^11.8.1",
+    "better-sqlite3": "^11.10.0",
     "dotenv": "^16.4.7",
-    "express": "^4.21.2"
+    "express": "^4.21.2",
+    "express-async-errors": "^3.1.1",
+    "pg": "^8.23.1"
   }
 }

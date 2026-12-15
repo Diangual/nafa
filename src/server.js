@@ -1,3 +1,4 @@
+import 'express-async-errors';
 import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -8,11 +9,20 @@ import {
   seedDefaultCompany, 
   insertJournalEntry, 
   getCompanyDetails, 
-  updateCompanyDetails, 
-  DEMO_COMPANY_ID 
-} from './db.js';
+  updateCompanyDetails
+} from './postgres-db.js';
 import { AccountingEngine } from './accounting-engine.js';
 import { processWithAiFallback } from './ai-fallback.js';
+import {
+  authenticateAccount,
+  createSession,
+  findSession,
+  getSessionToken,
+  registerAccount,
+  revokeSession,
+  sessionCookie
+} from './auth.js';
+import { getRows, getRow, query } from './postgres-db.js';
 
 dotenv.config();
 
@@ -21,7 +31,7 @@ const __dirname = path.dirname(__filename);
 
 /**
  * Crée l'application Express avec injection possible d'une base de test
- * @param {import('better-sqlite3').Database} [customDb]
+ * @param {import('pg').Pool} [customDb]
  * @returns {express.Express}
  */
 export function createApp(customDb) {
@@ -30,11 +40,18 @@ export function createApp(customDb) {
   const engine = new AccountingEngine();
 
   // S'assurer que le schéma et l'entreprise démo existent
-  initSchema(db);
-  seedDefaultCompany(db);
+  const databaseReady = initSchema(db).then(() => seedDefaultCompany(db));
 
   // Parsing JSON pour les requêtes POST
-  app.use(express.json());
+  // Keep API payloads small; transaction descriptions are short by design.
+  app.use(express.json({ limit: '16kb' }));
+  app.use(async (req, res, next) => {
+    try { await databaseReady; next(); }
+    catch (error) {
+      console.error('PostgreSQL indisponible :', error.message);
+      res.status(503).json({ error: 'Base de données indisponible.' });
+    }
+  });
 
   // Rate-limiter en mémoire (sans dépendance externe)
   // 30 requêtes max par minute par IP sur POST /api/messages
@@ -96,10 +113,60 @@ export function createApp(customDb) {
     });
   });
 
-  // GET /api/company - Informations de l'entreprise et gérant
-  app.get('/api/company', (req, res) => {
+  app.post('/api/auth/register', rateLimiter, async (req, res) => {
     try {
-      const company = getCompanyDetails(db, DEMO_COMPANY_ID);
+      const account = await registerAccount(db, req.body || {});
+      const session = await createSession(db, account.userId);
+      res.setHeader('Set-Cookie', sessionCookie(session.token));
+      return res.status(201).json({
+        user: { id: account.userId, email: account.email, name: account.name, role: 'owner' },
+        company: { id: account.companyId, name: account.companyName }
+      });
+    } catch (err) {
+      if (err.message?.startsWith('Adresse e-mail') || err.message?.startsWith('Le mot de passe') ||
+          err.message?.startsWith('Le nom du responsable') || err.message?.startsWith('Impossible de créer')) {
+        return res.status(400).json({ error: err.message });
+      }
+      console.error('Erreur création compte :', err);
+      return res.status(500).json({ error: 'Impossible de créer le compte.' });
+    }
+  });
+
+  app.post('/api/auth/login', rateLimiter, async (req, res) => {
+    const account = await authenticateAccount(db, req.body || {});
+    if (!account) return res.status(401).json({ error: 'E-mail ou mot de passe incorrect.' });
+    const session = await createSession(db, account.userId);
+    res.setHeader('Set-Cookie', sessionCookie(session.token));
+    return res.json({
+      user: { id: account.userId, email: account.email, name: account.name, role: account.role, companyName: account.companyName }
+    });
+  });
+
+  app.post('/api/auth/logout', async (req, res) => {
+    await revokeSession(db, getSessionToken(req));
+    res.setHeader('Set-Cookie', sessionCookie('', 0));
+    return res.status(204).end();
+  });
+
+  app.use('/api', async (req, res, next) => {
+    if (req.path === '/health' || req.path === '/auth/login' || req.path === '/auth/register') return next();
+    const session = await findSession(db, getSessionToken(req));
+    if (!session) return res.status(401).json({ error: 'Authentification requise.' });
+    req.auth = session;
+    return next();
+  });
+
+  app.get('/api/auth/me', (req, res) => {
+    res.json({
+      user: { id: req.auth.user_id, email: req.auth.email, name: req.auth.name, role: req.auth.role },
+      company: { id: req.auth.company_id, name: req.auth.company_name }
+    });
+  });
+
+  // GET /api/company - Informations de l'entreprise et gérant
+  app.get('/api/company', async (req, res) => {
+    try {
+      const company = await getCompanyDetails(db, req.auth.company_id);
       if (!company) {
         return res.status(404).json({ error: 'Entreprise introuvable' });
       }
@@ -110,13 +177,13 @@ export function createApp(customDb) {
   });
 
   // PUT / POST /api/company - Mise à jour des informations et du régime TVA
-  const handleUpdateCompany = (req, res) => {
+  const handleUpdateCompany = async (req, res) => {
     try {
       const data = req.body || {};
       if (!data.name || !String(data.name).trim()) {
         return res.status(400).json({ error: "Le nom de l'entreprise est obligatoire" });
       }
-      const updated = updateCompanyDetails(db, DEMO_COMPANY_ID, data);
+      const updated = await updateCompanyDetails(db, req.auth.company_id, data);
       res.json({
         success: true,
         message: 'Informations de l\'entreprise enregistrées avec succès',
@@ -131,70 +198,70 @@ export function createApp(customDb) {
   app.post('/api/company', handleUpdateCompany);
 
   // GET /api/dashboard/stats - Statistiques complètes pour le tableau de bord
-  app.get('/api/dashboard/stats', (req, res) => {
+  app.get('/api/dashboard/stats', async (req, res) => {
     try {
-      const company = getCompanyDetails(db, DEMO_COMPANY_ID);
+      const company = await getCompanyDetails(db, req.auth.company_id);
 
       // Soldes de Trésorerie
-      const cashRow = db.prepare(`
+      const cashRow = await getRow(db, `
         SELECT COALESCE(SUM(jl.debit_amount - jl.credit_amount), 0) AS balance
         FROM journal_lines jl
         JOIN journal_entries je ON je.id = jl.entry_id
         WHERE je.company_id = ? AND jl.account_code = '571'
-      `).get(DEMO_COMPANY_ID);
+      `, [req.auth.company_id]);
 
-      const bankRow = db.prepare(`
+      const bankRow = await getRow(db, `
         SELECT COALESCE(SUM(jl.debit_amount - jl.credit_amount), 0) AS balance
         FROM journal_lines jl
         JOIN journal_entries je ON je.id = jl.entry_id
         WHERE je.company_id = ? AND jl.account_code = '521'
-      `).get(DEMO_COMPANY_ID);
+      `, [req.auth.company_id]);
 
       // Produits (classe 7) et Charges (classe 6)
-      const revenuesRow = db.prepare(`
+      const revenuesRow = await getRow(db, `
         SELECT COALESCE(SUM(jl.credit_amount - jl.debit_amount), 0) AS total
         FROM journal_lines jl
         JOIN accounts a ON a.code = jl.account_code AND a.company_id = ?
         JOIN journal_entries je ON je.id = jl.entry_id
         WHERE je.company_id = ? AND a.class = 7
-      `).get(DEMO_COMPANY_ID, DEMO_COMPANY_ID);
+      `, [req.auth.company_id, req.auth.company_id]);
 
-      const expensesRow = db.prepare(`
+      const expensesRow = await getRow(db, `
         SELECT COALESCE(SUM(jl.debit_amount - jl.credit_amount), 0) AS total
         FROM journal_lines jl
         JOIN accounts a ON a.code = jl.account_code AND a.company_id = ?
         JOIN journal_entries je ON je.id = jl.entry_id
         WHERE je.company_id = ? AND a.class = 6
-      `).get(DEMO_COMPANY_ID, DEMO_COMPANY_ID);
+      `, [req.auth.company_id, req.auth.company_id]);
 
       // Immobilisations (classe 2)
-      const assetsRow = db.prepare(`
+      const assetsRow = await getRow(db, `
         SELECT COALESCE(SUM(jl.debit_amount - jl.credit_amount), 0) AS total
         FROM journal_lines jl
         JOIN accounts a ON a.code = jl.account_code AND a.company_id = ?
         JOIN journal_entries je ON je.id = jl.entry_id
         WHERE je.company_id = ? AND a.class = 2
-      `).get(DEMO_COMPANY_ID, DEMO_COMPANY_ID);
+      `, [req.auth.company_id, req.auth.company_id]);
 
       // Créances clients (411) et Dettes fournisseurs (401)
-      const clientsRow = db.prepare(`
+      const clientsRow = await getRow(db, `
         SELECT COALESCE(SUM(jl.debit_amount - jl.credit_amount), 0) AS balance
         FROM journal_lines jl
         JOIN journal_entries je ON je.id = jl.entry_id
         WHERE je.company_id = ? AND jl.account_code = '411'
-      `).get(DEMO_COMPANY_ID);
+      `, [req.auth.company_id]);
 
-      const suppliersRow = db.prepare(`
+      const suppliersRow = await getRow(db, `
         SELECT COALESCE(SUM(jl.credit_amount - jl.debit_amount), 0) AS balance
         FROM journal_lines jl
         JOIN journal_entries je ON je.id = jl.entry_id
         WHERE je.company_id = ? AND jl.account_code = '401'
-      `).get(DEMO_COMPANY_ID);
+      `, [req.auth.company_id]);
 
       // Nombre total d'écritures
-      const entriesCount = db.prepare(`
+      const entriesCount = await getRow(db, `
         SELECT COUNT(*) AS count FROM journal_entries WHERE company_id = ?
-      `).get(DEMO_COMPANY_ID).count;
+      `, [req.auth.company_id]);
 
       const revenues = Number(revenuesRow.total) || 0;
       const expenses = Number(expensesRow.total) || 0;
@@ -210,7 +277,7 @@ export function createApp(customDb) {
         immobilisations: Number(assetsRow.total) || 0,
         creances_clients: Math.max(Number(clientsRow.balance) || 0, 0),
         dettes_fournisseurs: Math.max(Number(suppliersRow.balance) || 0, 0),
-        total_entries: entriesCount,
+        total_entries: Number(entriesCount.count),
         currency: company?.currency || 'FCFA'
       });
     } catch (err) {
@@ -219,27 +286,27 @@ export function createApp(customDb) {
   });
 
   // GET /api/reports/vat - Rapport sur le régime TVA et calculs fiscaux
-  app.get('/api/reports/vat', (req, res) => {
+  app.get('/api/reports/vat', async (req, res) => {
     try {
-      const company = getCompanyDetails(db, DEMO_COMPANY_ID);
+      const company = await getCompanyDetails(db, req.auth.company_id);
       const isAssujetti = company?.regime_tva === 'assujetti';
       const tvaRate = company?.tva_rate !== undefined ? company.tva_rate : 18;
 
-      const salesRow = db.prepare(`
+      const salesRow = await getRow(db, `
         SELECT COALESCE(SUM(jl.credit_amount - jl.debit_amount), 0) AS total_sales
         FROM journal_lines jl
         JOIN accounts a ON a.code = jl.account_code AND a.company_id = ?
         JOIN journal_entries je ON je.id = jl.entry_id
         WHERE je.company_id = ? AND a.class = 7
-      `).get(DEMO_COMPANY_ID, DEMO_COMPANY_ID);
+      `, [req.auth.company_id, req.auth.company_id]);
 
-      const purchasesRow = db.prepare(`
+      const purchasesRow = await getRow(db, `
         SELECT COALESCE(SUM(jl.debit_amount - jl.credit_amount), 0) AS total_purchases
         FROM journal_lines jl
         JOIN accounts a ON a.code = jl.account_code AND a.company_id = ?
         JOIN journal_entries je ON je.id = jl.entry_id
         WHERE je.company_id = ? AND a.class = 6 AND a.code NOT IN ('641', '646', '671')
-      `).get(DEMO_COMPANY_ID, DEMO_COMPANY_ID);
+      `, [req.auth.company_id, req.auth.company_id]);
 
       const totalSales = Math.max(Number(salesRow.total_sales) || 0, 0);
       const totalPurchases = Math.max(Number(purchasesRow.total_purchases) || 0, 0);
@@ -287,6 +354,10 @@ export function createApp(customDb) {
 
     const trimmedMessage = message.trim();
 
+    if (trimmedMessage.length > 1000) {
+      return res.status(413).json({ error: 'Message trop long (maximum : 1000 caractères).' });
+    }
+
     // 1. Essai avec le moteur de règles déterministes
     let result = engine.processRules(trimmedMessage);
 
@@ -306,14 +377,14 @@ export function createApp(customDb) {
     if (!result || !result.matched) {
       // Enregistrer dans la table conversations pour audit trail
       try {
-        db.prepare(`
+        await query(db, `
           INSERT INTO conversations (company_id, message_raw, response_json)
           VALUES (?, ?, ?)
-        `).run(
-          DEMO_COMPANY_ID,
+        `, [
+          req.auth.company_id,
           trimmedMessage,
           JSON.stringify({ error: 'Message non reconnu' })
-        );
+        ]);
       } catch (e) {
         console.error('Erreur audit conversation :', e);
       }
@@ -344,9 +415,9 @@ export function createApp(customDb) {
     ];
 
     try {
-      insertJournalEntry(db, {
+      await insertJournalEntry(db, {
         id: entryId,
-        company_id: DEMO_COMPANY_ID,
+        company_id: req.auth.company_id,
         entry_date: today,
         description: result.libelle,
         type: result.type,
@@ -378,17 +449,18 @@ export function createApp(customDb) {
   });
 
   // GET /api/entries?limit=&offset=
-  app.get('/api/entries', (req, res) => {
+  app.get('/api/entries', async (req, res) => {
     const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 50, 1), 100);
     const offset = Math.max(parseInt(req.query.offset, 10) || 0, 0);
 
-    const totalCount = db.prepare(`
+    const totalCountRow = await getRow(db, `
       SELECT COUNT(*) as count 
       FROM journal_entries 
       WHERE company_id = ?
-    `).get(DEMO_COMPANY_ID).count;
+    `, [req.auth.company_id]);
+    const totalCount = Number(totalCountRow.count);
 
-    const entries = db.prepare(`
+    const entries = await getRows(db, `
       SELECT 
         je.id,
         je.entry_date,
@@ -401,46 +473,43 @@ export function createApp(customDb) {
         je.created_at
       FROM journal_entries je
       WHERE je.company_id = ?
-      ORDER BY je.rowid DESC
+      ORDER BY je.created_at DESC, je.id DESC
       LIMIT ? OFFSET ?
-    `).all(DEMO_COMPANY_ID, limit, offset);
+    `, [req.auth.company_id, limit, offset]);
 
     // Récupérer les lignes pour chaque écriture
-    const getLinesStmt = db.prepare(`
-      SELECT 
-        jl.account_code,
-        a.label AS account_label,
-        jl.debit_amount,
-        jl.credit_amount,
-        jl.label
-      FROM journal_lines jl
-      LEFT JOIN accounts a ON a.code = jl.account_code AND a.company_id = ?
-      WHERE jl.entry_id = ?
-      ORDER BY jl.debit_amount DESC
-    `);
-
-    const enrichedEntries = entries.map(entry => {
-      const lines = getLinesStmt.all(DEMO_COMPANY_ID, entry.id);
-      const debitLine = lines.find(l => l.debit_amount > 0);
-      const creditLine = lines.find(l => l.credit_amount > 0);
+    const enrichedEntries = await Promise.all(entries.map(async entry => {
+      const lines = await getRows(db, `SELECT jl.account_code, a.label AS account_label,
+        jl.debit_amount, jl.credit_amount, jl.label FROM journal_lines jl
+        LEFT JOIN accounts a ON a.code = jl.account_code AND a.company_id = ?
+        WHERE jl.entry_id = ? ORDER BY jl.debit_amount DESC`, [req.auth.company_id, entry.id]);
+      const numericLines = lines.map(line => ({
+        ...line,
+        debit_amount: Number(line.debit_amount),
+        credit_amount: Number(line.credit_amount)
+      }));
+      const debitLine = numericLines.find(l => l.debit_amount > 0);
+      const creditLine = numericLines.find(l => l.credit_amount > 0);
       return {
         ...entry,
+        montant: Number(entry.montant),
+        confidence: Number(entry.confidence),
         compte_debit: debitLine?.account_code || '',
         compte_debit_label: debitLine?.account_label || '',
         compte_credit: creditLine?.account_code || '',
         compte_credit_label: creditLine?.account_label || '',
-        lines
+        lines: numericLines
       };
-    });
+    }));
 
-    const totals = db.prepare(`
+    const totals = await getRow(db, `
       SELECT 
         COALESCE(SUM(jl.debit_amount), 0) AS total_debit,
         COALESCE(SUM(jl.credit_amount), 0) AS total_credit
       FROM journal_lines jl
       JOIN journal_entries je ON je.id = jl.entry_id
       WHERE je.company_id = ?
-    `).get(DEMO_COMPANY_ID);
+    `, [req.auth.company_id]);
 
     res.json({
       entries: enrichedEntries,
@@ -455,31 +524,31 @@ export function createApp(customDb) {
   });
 
   // GET /api/balance?account=571
-  app.get('/api/balance', (req, res) => {
+  app.get('/api/balance', async (req, res) => {
     const accountCode = req.query.account;
     if (!accountCode) {
       return res.status(400).json({ error: 'Paramètre account requis' });
     }
 
-    const account = db.prepare(`
+    const account = await getRow(db, `
       SELECT code, label, class, type 
       FROM accounts 
       WHERE company_id = ? AND code = ?
-    `).get(DEMO_COMPANY_ID, String(accountCode));
+    `, [req.auth.company_id, String(accountCode)]);
 
     if (!account) {
       return res.status(404).json({ error: `Compte ${accountCode} non trouvé` });
     }
 
     // Règle d'or : SUM directe par code de compte
-    const totals = db.prepare(`
+    const totals = await getRow(db, `
       SELECT 
         COALESCE(SUM(jl.debit_amount), 0) AS total_debit,
         COALESCE(SUM(jl.credit_amount), 0) AS total_credit
       FROM journal_lines jl
       JOIN journal_entries je ON je.id = jl.entry_id
       WHERE je.company_id = ? AND jl.account_code = ?
-    `).get(DEMO_COMPANY_ID, String(accountCode));
+    `, [req.auth.company_id, String(accountCode)]);
 
     const totalDebit = Number(totals.total_debit);
     const totalCredit = Number(totals.total_credit);
@@ -505,8 +574,8 @@ export function createApp(customDb) {
 
   // GET /api/reports/trial-balance
   // Règle d'or : SUM directe par code de compte. Ne jamais comparer un code de compte à l'identifiant de l'entreprise.
-  app.get('/api/reports/trial-balance', (req, res) => {
-    const rows = db.prepare(`
+  app.get('/api/reports/trial-balance', async (req, res) => {
+    const rows = await getRows(db, `
       SELECT 
         a.code AS account_code,
         a.label AS account_label,
@@ -520,7 +589,7 @@ export function createApp(customDb) {
       WHERE a.company_id = ?
       GROUP BY a.code, a.label, a.class, a.type
       ORDER BY a.code ASC
-    `).all(DEMO_COMPANY_ID, DEMO_COMPANY_ID);
+    `, [req.auth.company_id, req.auth.company_id]);
 
     let sumDebit = 0;
     let sumCredit = 0;
@@ -571,8 +640,8 @@ export function createApp(customDb) {
 
   // GET /api/reports/income-statement
   // Compte de résultat : Produits = classe 7 (credit - debit), Charges = classe 6 (debit - credit)
-  app.get('/api/reports/income-statement', (req, res) => {
-    const rows = db.prepare(`
+  app.get('/api/reports/income-statement', async (req, res) => {
+    const rows = await getRows(db, `
       SELECT 
         a.code AS account_code,
         a.label AS account_label,
@@ -586,7 +655,7 @@ export function createApp(customDb) {
       WHERE a.company_id = ? AND a.class IN (6, 7)
       GROUP BY a.code, a.label, a.class, a.type
       ORDER BY a.code ASC
-    `).all(DEMO_COMPANY_ID, DEMO_COMPANY_ID);
+    `, [req.auth.company_id, req.auth.company_id]);
 
     const revenuesAccounts = [];
     let totalRevenues = 0;
@@ -643,8 +712,8 @@ export function createApp(customDb) {
   // Bilan Actif/Passif selon SYSCOHADA : classes 1-5
   // Actif = classes 2, 3, 4 (comptes de type actif), 5
   // Passif = classes 1, 4 (comptes de type passif)
-  app.get('/api/reports/balance-sheet', (req, res) => {
-    const rows = db.prepare(`
+  app.get('/api/reports/balance-sheet', async (req, res) => {
+    const rows = await getRows(db, `
       SELECT 
         a.code AS account_code,
         a.label AS account_label,
@@ -658,7 +727,7 @@ export function createApp(customDb) {
       WHERE a.company_id = ? AND a.class IN (1, 2, 3, 4, 5)
       GROUP BY a.code, a.label, a.class, a.type
       ORDER BY a.code ASC
-    `).all(DEMO_COMPANY_ID, DEMO_COMPANY_ID);
+    `, [req.auth.company_id, req.auth.company_id]);
 
     const assets = [];      // ACTIF : type actif
     const liabilities = []; // PASSIF : type passif
@@ -708,6 +777,18 @@ export function createApp(customDb) {
       net_position: totalAssets - totalLiabilities,
       currency: 'FCFA'
     });
+  });
+
+  app.use((err, req, res, next) => {
+    if (res.headersSent) return next(err);
+    if (err?.type === 'entity.too.large') {
+      return res.status(413).json({ error: 'Requête trop volumineuse.' });
+    }
+    if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
+      return res.status(400).json({ error: 'Corps JSON invalide.' });
+    }
+    console.error('Erreur HTTP non gérée :', err);
+    return res.status(500).json({ error: 'Erreur interne du serveur.' });
   });
 
   return app;
