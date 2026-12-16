@@ -1,148 +1,113 @@
-# NAFA SaaS - Comptabilité TPE/PME (Plan SYSCOHADA Révisé Étendu)
+# NAFA SaaS
 
-**NAFA SaaS** est une solution locale et autonome de comptabilité en partie double spécialement conçue pour les Très Petites et Moyennes Entreprises (TPE/PME) de l'espace OHADA (Organisation pour l'Harmonisation en Afrique du Droit des Affaires).
+Application web de comptabilité en partie double pour TPE et PME de l’espace OHADA. Les écritures suivent le plan de comptes SYSCOHADA révisé fourni par le projet (96 comptes). L’interface est en français et les montants sont affichés en FCFA.
 
-> **Étymologie & Identité :** *« Nafa »* signifie **profit, bénéfice, gain et valeur ajoutée** en wolof et dans les langues d'Afrique de l'Ouest. Le logo de NAFA SaaS allie les deux piliers de l'écriture en partie double (Débit et Crédit) sous la forme d'un **N** stylisé et intègre en son cœur un **Cauri d'or**, monnaie traditionnelle et symbole séculaire de prospérité commerciale en Afrique subsaharienne.
+## Fonctionnalités
 
-Entreprise de démonstration configurée : **Boutique Dakar SARL** (Dakar, Sénégal, devise FCFA/XOF, régime fiscal non assujetti à la TVA).
+- Saisie d’opérations en langage naturel et génération d’écritures équilibrées.
+- Moteur de règles déterministe en priorité ; un service IA facultatif peut aider lorsque les règles ne reconnaissent pas une opération. Les résultats IA sont validés avant enregistrement.
+- Authentification par entreprise : chaque compte crée son propre espace et son plan de comptes. Les API métier exigent une session.
+- Tableau de bord, journal des écritures, soldes de trésorerie et indicateurs.
+- Rapports filtrés par exercice : balance générale et compte de résultat pour l’année sélectionnée ; bilan Actif / Passif arrêté au 31 décembre de cette année.
+- Export annuel des lignes d’écriture en CSV séparé par des points-virgules, avec des colonnes de correspondance courantes pour Sage.
 
----
+> Les écritures créées depuis l’application sont datées du jour de leur saisie. Les rapports annuels s’appuient sur cette date comptable (`entry_date`). L’export Sage est un CSV de correspondance : le modèle, le code journal et les formats de date/montant doivent être vérifiés selon la version et le paramétrage Sage utilisés.
 
-## 1. Principe architectural strict
+## Prérequis
 
-> **« L'IA traduit, le code calcule. »**
+- Node.js 22 ou version compatible avec les dépendances du projet.
+- Docker avec le plugin Docker Compose.
+- Un fichier `.env` local, créé à partir de `.env.example`.
 
-- **Calculs et règles déterministes prioritaires** : Les montants, l'équilibre en partie double (Débit = Crédit) et les comptes comptables sont toujours calculés et validés par du code JavaScript déterministe.
-- **Rôle du LLM** : L'IA n'intervient qu'en cas d'échec du moteur de règles déterministes (`matched: false`).
-- **Support Multi-LLM** : Compatible **Google Gemini** (`gemini-2.5-flash` via API REST native) et **Anthropic Claude** (`claude-sonnet-5-5` via `@anthropic-ai/sdk`), avec bascule et détection automatique des clés d'environnement.
-- **Validation inviolable** : Aucune donnée issue de l'IA n'est insérée en base de données sans validation préalable par le code (comptes présents dans la liste blanche, montant fini strictement positif, débit différent du crédit, score de confiance valide, types d'écritures reconnus).
+## Installation et lancement local
 
----
+Depuis la racine du dépôt :
 
-## 2. Stack technique
-
-- **Runtime** : Node.js 22 (`"type": "module"`)
-- **Serveur API** : Express 4 (`express`)
-- **Database** : PostgreSQL 17 with Docker Compose and the asynchronous pg driver.
-- **Configuration** : `dotenv` pour le chargement des variables d'environnement (`.env`)
-- **Repli IA Multi-Fournisseurs** :
-  - Google Gemini via fetch natif Node 22 (sans dépendance superflue)
-  - Anthropic Claude via `@anthropic-ai/sdk`
-  - Timeout strict de 15 secondes
-- **Frontend** : Fichier unique `public/index.html` en HTML5, CSS3 responsive (mode Nuit/Jour) et JavaScript vanilla (sans build step)
-- **Tests** : Test runner natif Node.js (`node:test` et `node:assert/strict`)
-
----
-
-## 3. Plan de comptes SYSCOHADA étendu (96 comptes)
-
-Le plan comptable couvre l'ensemble des opérations de la vie des affaires d'une TPE/PME de l'espace OHADA :
-
-| Code | Libellé du compte | Type | Classe |
-|---|---|---|---|
-| **101** | Capital social | Passif | 1 |
-| **104** | Compte de l'exploitant | Passif | 1 |
-| **162** | Emprunts et dettes financières | Passif | 1 |
-| **241** | Matériel et outillage industriel et commercial | Actif | 2 |
-| **244** | Matériel et mobilier de bureau et informatique | Actif | 2 |
-| **245** | Matériel de transport | Actif | 2 |
-| **401** | Fournisseurs | Passif | 4 |
-| **411** | Clients | Actif | 4 |
-| **422** | Personnel - Avances et acomptes | Actif | 4 |
-| **521** | Banque & Mobile Money (Wave / OM) | Actif | 5 |
-| **571** | Caisse (Espèces) | Actif | 5 |
-| **585** | Virements de fonds internes | Actif | 5 |
-| **601** | Achats de marchandises | Charge | 6 |
-| **604** | Fournitures de bureau | Charge | 6 |
-| **6051** | Carburant | Charge | 6 |
-| **6053** | Électricité et eau | Charge | 6 |
-| **613** | Loyers et locations | Charge | 6 |
-| **615** | Entretien et réparations | Charge | 6 |
-| **622** | Rémunérations d'intermédiaires et honoraires | Charge | 6 |
-| **624** | Transports et livraisons | Charge | 6 |
-| **625** | Primes d'assurances | Charge | 6 |
-| **626** | Télécommunications & Internet | Charge | 6 |
-| **627** | Publicité, publications et relations publiques | Charge | 6 |
-| **628** | Gardiennage, sécurité et entretien locaux | Charge | 6 |
-| **631** | Frais bancaires et commissions Wave / OM | Charge | 6 |
-| **641** | Salaires du personnel | Charge | 6 |
-| **646** | Impôts et taxes directs, patentes | Charge | 6 |
-| **671** | Intérêts des emprunts | Charge | 6 |
-| **701** | Ventes de marchandises | Produit | 7 |
-| **706** | Prestations de services | Produit | 7 |
-| **754** | Revenus des locations et sous-locations | Produit | 7 |
-| **771** | Intérêts et produits financiers | Produit | 7 |
-
----
-
-## 4. Typologie des opérations prises en charge
-
-Le moteur de règles et le LLM reconnaissent automatiquement :
-
-1. **Ventes & Produits** :
-   - Vente de marchandises (ex: `Vendu pagnes 45000 cash` → 571 / 701)
-   - Prestations de services (ex: `Encaisse prestations couture 25000` → 571 / 706)
-   - Sous-locations perçues (ex: `Recu loyer sous location 50000` → 571 / 754)
-2. **Achats & Approvisionnements** :
-   - Marchandises au comptant ou à crédit (ex: `Acheté stock assortiment 120000 crédit fournisseur` → 601 / 401)
-   - Fournitures de bureau (ex: `Acheté fournitures papier et stylos 8000` → 604 / 571)
-   - Règlements fournisseurs (ex: `Paye fournisseur Adama 50000` → 401 / 571)
-3. **Investissements & Immobilisations (Classe 2)** :
-   - Informatique et mobilier (ex: `Achat ordinateur portable 250000 cash` → 244 / 571)
-   - Outillage d'exploitation (ex: `Achat machine a coudre 150000` → 241 / 571)
-   - Véhicules de livraison (ex: `Achat moto livraison 650000 virement` → 245 / 521)
-4. **Trésorerie & Virements Internes** :
-   - Approvisionnement de caisse (ex: `Retrait banque pour alimenter caisse 100000` → 571 / 521)
-   - Dépôt en banque (ex: `Depot especes a la banque 200000` → 521 / 571)
-   - Recharges et transferts Mobile Money (ex: `Transfert caisse vers wave 50000` → 521 / 571)
-5. **Charges Opérationnelles & Frais Financiers** :
-   - Frais Wave et Orange Money (ex: `Frais de retrait wave 1500` → 631 / 521)
-   - Honoraires comptable et avocat (ex: `Honoraires comptable 50000` → 622 / 571)
-   - Primes d'assurance (ex: `Assurance boutique 60000` → 625 / 571)
-   - Publicité Facebook & réseaux sociaux (ex: `Publicite facebook 15000` → 627 / 571)
-   - Patente municipale & impôts (ex: `Patente annuelle 60000` → 646 / 571)
-   - Gardiennage et nettoyage (ex: `Gardiennage boutique 30000` → 628 / 571)
-   - Loyers, salaires, carburant, Senelec, télécoms, etc.
-6. **Capitaux, Emprunts & Tiers** :
-   - Apports de capital (ex: `Apport de capital 500000 cash` → 571 / 101, ou en notation million `Apport personnel 1.5m cash`)
-   - Prélèvements de l'exploitant (ex: `Retrait personnel exploitant 40000` → 104 / 571)
-   - Emprunts bancaires et remboursements (ex: `Obtenu pret bancaire 2000000` → 521 / 162 ; `Remboursement pret bancaire 150000` → 162 / 521)
-   - Avances sur salaires (ex: `Avance sur salaire employe 25000` → 422 / 571)
-   - Recouvrement créance client (ex: `Client Amadou a paye sa dette 40000` → 571 / 411)
-
----
-
-## Local PostgreSQL with Docker Compose
-
-NAFA uses PostgreSQL in a local container. Configure the PostgreSQL values from .env.example in .env, then run `docker compose up -d postgres`. If you have an existing SQLite database, run `npm run migrate:sqlite` before initializing or starting NAFA; the migration reads SQLite without changing it and refuses to merge into a PostgreSQL database that already contains business data. For a new installation, run `npm run init-db` instead. Then start the app with `npm start`.
-
-## 5. Démarrage et commandes
-
-```bash
-# Initialiser la base de données (96 comptes SYSCOHADA)
-npm run init-db
-
-# Remettre à zéro les opérations comptables
-npm run reset
-
-# Peupler les écritures de démonstration
-npm run seed
-
-# Lancer la suite de tests unitaires et d'intégration
-npm test
-
-# Démarrer le serveur HTTP local
-npm start
-# -> Accessible sur http://localhost:5000
+```powershell
+Copy-Item .env.example .env
 ```
 
-## 6. Authentification et espaces d'entreprise
+Modifiez `.env` et remplacez `POSTGRES_PASSWORD` ainsi que le mot de passe correspondant dans `DATABASE_URL` par le même secret. Gardez `.env` privé et ne le commitez pas. Les valeurs par défaut utilisent PostgreSQL sur le port `55432` de la machine hôte et l’application sur le port `5000`.
 
-Au premier démarrage, créez un compte depuis l'écran d'accueil avec votre nom, le nom de l'entreprise, une adresse e-mail et un mot de passe d'au moins 12 caractères. Chaque inscription crée un espace d'entreprise distinct et initialise son propre plan de comptes SYSCOHADA.
+```powershell
+npm install
+docker compose up -d postgres
+npm run init-db
+npm start
+```
 
-- Les routes de données nécessitent une session ; `/api/health`, `/api/auth/register` et `/api/auth/login` sont publiques.
-- Le cookie de session est `HttpOnly`, `SameSite=Strict`, stocké côté serveur sous forme de condensat et expire après 12 heures. En production, `NODE_ENV=production` active l'attribut `Secure` : le service doit alors être publié derrière HTTPS.
-- Les requêtes de données prennent leur entreprise depuis la session authentifiée, jamais depuis un identifiant d'entreprise fourni par le navigateur.
-- Les comptes de démonstration historiques restent dans la base locale ; ils ne sont pas accessibles aux nouveaux comptes.
+Ouvrez ensuite [http://localhost:5000](http://localhost:5000), puis créez un compte depuis l’écran de connexion. L’inscription demande le nom du responsable, le nom de l’entreprise, une adresse e-mail et un mot de passe d’au moins 12 caractères.
 
-Les comptes créés avant cette évolution n'ont pas encore d'identifiants de connexion. Il faut définir une procédure de migration contrôlée avant de leur donner accès aux données existantes.
+Docker Compose ne lance que PostgreSQL. Le serveur Node.js est lancé séparément sur la machine hôte avec `npm start`.
+
+## Configuration
+
+Les principales variables sont documentées dans `.env.example` :
+
+| Variable | Rôle |
+| --- | --- |
+| `PORT` | Port HTTP de l’application (5000 par défaut) |
+| `NODE_ENV` | En `production`, active le cookie de session `Secure` ; utiliser HTTPS |
+| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_PORT` | Configuration du conteneur PostgreSQL |
+| `DATABASE_URL` | URL de connexion PostgreSQL utilisée par l’application |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | Fournisseur IA facultatif Google Gemini |
+| `ANTHROPIC_API_KEY`, `CLAUDE_MODEL` | Fournisseur IA facultatif Anthropic Claude |
+
+Sans clé IA, le moteur déterministe reste disponible. Les modèles peuvent être changés via les variables d’environnement ; les valeurs d’exemple de `.env.example` sont celles configurées dans le dépôt.
+
+## Commandes
+
+```powershell
+npm start                 # Démarrer le serveur web
+npm run init-db            # Créer le schéma et les comptes de base
+npm run seed               # Charger les écritures de démonstration
+npm test                   # Lancer les tests unitaires et API
+npm run test:nlp           # Lancer les tests NLP
+npm run migrate:sqlite     # Importer une ancienne base SQLite vers PostgreSQL
+npm run reset              # Supprimer les écritures de l’entreprise de démonstration
+```
+
+`npm run reset` supprime des données : ne l’exécutez qu’en connaissance de cause. `npm run seed` et `npm run reset` ciblent l’entreprise de démonstration historique `demo-senegal`, distincte des entreprises créées depuis l’écran d’inscription. La commande de migration SQLite ne modifie pas le fichier SQLite source et refuse de fusionner dans une base PostgreSQL contenant déjà des données métier.
+
+Pour arrêter PostgreSQL sans supprimer ses données :
+
+```powershell
+docker compose stop postgres
+```
+
+Les données PostgreSQL persistent dans le volume Docker `nafa-postgres-data`. Ne supprimez pas ce volume si vous souhaitez les conserver.
+
+## Rapports et export
+
+Dans l’onglet **Rapports**, choisissez une année. Le compte de résultat et la balance sont filtrés du 1er janvier au 31 décembre ; le bilan reprend les mouvements jusqu’à la date de clôture. Les écritures datées d’une autre année ne sont pas incluses dans le compte de résultat de l’année sélectionnée.
+
+Le bouton **Exporter les écritures pour Sage** télécharge les lignes de l’exercice choisi en CSV UTF-8, séparateur `;`. Chaque ligne contient le journal, le numéro de pièce/écriture, la date, le compte, le libellé, le débit et le crédit. Confirmez le format d’import dans Sage avant de charger le fichier dans une comptabilité de production.
+
+## API principale
+
+Toutes les routes ci-dessous nécessitent une session, sauf `/api/health` et les routes d’authentification.
+
+| Route | Description |
+| --- | --- |
+| `GET /api/health` | Vérification de disponibilité |
+| `POST /api/auth/register` / `POST /api/auth/login` / `POST /api/auth/logout` | Inscription et gestion de session |
+| `GET /api/dashboard/stats` | Indicateurs du tableau de bord |
+| `GET /api/entries?limit=&offset=` | Journal paginé |
+| `POST /api/messages` | Analyser et enregistrer une opération |
+| `GET /api/reports/trial-balance?start=AAAA-MM-JJ&end=AAAA-MM-JJ` | Balance générale sur une période |
+| `GET /api/reports/income-statement?start=AAAA-MM-JJ&end=AAAA-MM-JJ` | Compte de résultat sur une période |
+| `GET /api/reports/balance-sheet?as_of=AAAA-MM-JJ` | Bilan à une date de clôture |
+| `GET /api/exports/sage?start=AAAA-MM-JJ&end=AAAA-MM-JJ` | Export CSV des écritures d’une période |
+
+Les identifiants de l’entreprise sont déterminés par la session, pas par un identifiant fourni par le navigateur. Les sessions sont stockées côté serveur ; le cookie est `HttpOnly` et `SameSite=Strict`, et dure 12 heures.
+
+## Structure du projet
+
+- `src/server.js` : serveur Express, API, rapports et export.
+- `src/postgres-db.js` : schéma, accès et écritures PostgreSQL.
+- `src/accounting-engine.js` : règles comptables déterministes.
+- `src/ai-fallback.js` : fournisseurs IA facultatifs et validation de leurs résultats.
+- `src/auth.js` : inscription, authentification et sessions.
+- `src/syscohada.js` : plan de comptes.
+- `public/index.html` : interface HTML, CSS et JavaScript sans étape de compilation.
+- `tests/`, `test_nlp_eval.js` : tests unitaires, API et scénarios NLP.

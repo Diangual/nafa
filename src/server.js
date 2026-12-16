@@ -29,6 +29,20 @@ dotenv.config();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+function reportPeriod(query = {}) {
+  const startDate = query.start || null;
+  const endDate = query.end || null;
+  const validDate = (value) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+    !Number.isNaN(Date.parse(`${value}T00:00:00Z`)) && new Date(`${value}T00:00:00Z`).toISOString().slice(0, 10) === value;
+  if ((startDate && !validDate(startDate)) || (endDate && !validDate(endDate))) {
+    return { startDate, endDate, error: 'Dates invalides. Utilisez le format AAAA-MM-JJ.' };
+  }
+  if (startDate && endDate && startDate > endDate) {
+    return { startDate, endDate, error: 'La date de début doit précéder la date de fin.' };
+  }
+  return { startDate, endDate, error: null };
+}
+
 /**
  * Crée l'application Express avec injection possible d'une base de test
  * @param {import('pg').Pool} [customDb]
@@ -207,14 +221,14 @@ export function createApp(customDb) {
         SELECT COALESCE(SUM(jl.debit_amount - jl.credit_amount), 0) AS balance
         FROM journal_lines jl
         JOIN journal_entries je ON je.id = jl.entry_id
-        WHERE je.company_id = ? AND jl.account_code = '571'
+        WHERE je.company_id = ? AND jl.account_code LIKE '571%'
       `, [req.auth.company_id]);
 
       const bankRow = await getRow(db, `
         SELECT COALESCE(SUM(jl.debit_amount - jl.credit_amount), 0) AS balance
         FROM journal_lines jl
         JOIN journal_entries je ON je.id = jl.entry_id
-        WHERE je.company_id = ? AND jl.account_code = '521'
+        WHERE je.company_id = ? AND jl.account_code LIKE '521%'
       `, [req.auth.company_id]);
 
       // Produits (classe 7) et Charges (classe 6)
@@ -248,14 +262,14 @@ export function createApp(customDb) {
         SELECT COALESCE(SUM(jl.debit_amount - jl.credit_amount), 0) AS balance
         FROM journal_lines jl
         JOIN journal_entries je ON je.id = jl.entry_id
-        WHERE je.company_id = ? AND jl.account_code = '411'
+        WHERE je.company_id = ? AND jl.account_code LIKE '411%'
       `, [req.auth.company_id]);
 
       const suppliersRow = await getRow(db, `
         SELECT COALESCE(SUM(jl.credit_amount - jl.debit_amount), 0) AS balance
         FROM journal_lines jl
         JOIN journal_entries je ON je.id = jl.entry_id
-        WHERE je.company_id = ? AND jl.account_code = '401'
+        WHERE je.company_id = ? AND jl.account_code LIKE '401%'
       `, [req.auth.company_id]);
 
       // Nombre total d'écritures
@@ -575,6 +589,8 @@ export function createApp(customDb) {
   // GET /api/reports/trial-balance
   // Règle d'or : SUM directe par code de compte. Ne jamais comparer un code de compte à l'identifiant de l'entreprise.
   app.get('/api/reports/trial-balance', async (req, res) => {
+    const { startDate, endDate, error } = reportPeriod(req.query);
+    if (error) return res.status(400).json({ error });
     const rows = await getRows(db, `
       SELECT 
         a.code AS account_code,
@@ -585,11 +601,13 @@ export function createApp(customDb) {
         COALESCE(SUM(jl.credit_amount), 0) AS total_credit
       FROM accounts a
       LEFT JOIN journal_lines jl ON jl.account_code = a.code 
-        AND jl.entry_id IN (SELECT id FROM journal_entries WHERE company_id = ?)
+        AND jl.entry_id IN (SELECT id FROM journal_entries WHERE company_id = ?
+          AND (CAST(? AS DATE) IS NULL OR entry_date >= CAST(? AS DATE))
+          AND (CAST(? AS DATE) IS NULL OR entry_date <= CAST(? AS DATE)))
       WHERE a.company_id = ?
       GROUP BY a.code, a.label, a.class, a.type
       ORDER BY a.code ASC
-    `, [req.auth.company_id, req.auth.company_id]);
+    `, [req.auth.company_id, startDate, startDate, endDate, endDate, req.auth.company_id]);
 
     let sumDebit = 0;
     let sumCredit = 0;
@@ -641,6 +659,8 @@ export function createApp(customDb) {
   // GET /api/reports/income-statement
   // Compte de résultat : Produits = classe 7 (credit - debit), Charges = classe 6 (debit - credit)
   app.get('/api/reports/income-statement', async (req, res) => {
+    const { startDate, endDate, error } = reportPeriod(req.query);
+    if (error) return res.status(400).json({ error });
     const rows = await getRows(db, `
       SELECT 
         a.code AS account_code,
@@ -651,11 +671,13 @@ export function createApp(customDb) {
         COALESCE(SUM(jl.credit_amount), 0) AS total_credit
       FROM accounts a
       LEFT JOIN journal_lines jl ON jl.account_code = a.code 
-        AND jl.entry_id IN (SELECT id FROM journal_entries WHERE company_id = ?)
+        AND jl.entry_id IN (SELECT id FROM journal_entries WHERE company_id = ?
+          AND (CAST(? AS DATE) IS NULL OR entry_date >= CAST(? AS DATE))
+          AND (CAST(? AS DATE) IS NULL OR entry_date <= CAST(? AS DATE)))
       WHERE a.company_id = ? AND a.class IN (6, 7)
       GROUP BY a.code, a.label, a.class, a.type
       ORDER BY a.code ASC
-    `, [req.auth.company_id, req.auth.company_id]);
+    `, [req.auth.company_id, startDate, startDate, endDate, endDate, req.auth.company_id]);
 
     const revenuesAccounts = [];
     let totalRevenues = 0;
@@ -713,6 +735,8 @@ export function createApp(customDb) {
   // Actif = classes 2, 3, 4 (comptes de type actif), 5
   // Passif = classes 1, 4 (comptes de type passif)
   app.get('/api/reports/balance-sheet', async (req, res) => {
+    const { endDate, error } = reportPeriod({ end: req.query.as_of || req.query.end });
+    if (error) return res.status(400).json({ error });
     const rows = await getRows(db, `
       SELECT 
         a.code AS account_code,
@@ -723,11 +747,12 @@ export function createApp(customDb) {
         COALESCE(SUM(jl.credit_amount), 0) AS total_credit
       FROM accounts a
       LEFT JOIN journal_lines jl ON jl.account_code = a.code 
-        AND jl.entry_id IN (SELECT id FROM journal_entries WHERE company_id = ?)
+        AND jl.entry_id IN (SELECT id FROM journal_entries WHERE company_id = ?
+          AND (CAST(? AS DATE) IS NULL OR entry_date <= CAST(? AS DATE)))
       WHERE a.company_id = ? AND a.class IN (1, 2, 3, 4, 5)
       GROUP BY a.code, a.label, a.class, a.type
       ORDER BY a.code ASC
-    `, [req.auth.company_id, req.auth.company_id]);
+    `, [req.auth.company_id, endDate, endDate, req.auth.company_id]);
 
     const assets = [];      // ACTIF : type actif
     const liabilities = []; // PASSIF : type passif
@@ -777,6 +802,39 @@ export function createApp(customDb) {
       net_position: totalAssets - totalLiabilities,
       currency: 'FCFA'
     });
+  });
+
+  // Export CSV des écritures en colonnes de correspondance importables dans Sage.
+  app.get('/api/exports/sage', async (req, res) => {
+    const { startDate, endDate, error } = reportPeriod(req.query);
+    if (error) return res.status(400).json({ error });
+    if (!startDate || !endDate) {
+      return res.status(400).json({ error: 'Une date de début et une date de fin sont nécessaires.' });
+    }
+    const rows = await getRows(db, `
+      SELECT je.entry_date, je.id AS entry_id, je.description, je.type,
+        jl.account_code, COALESCE(a.label, jl.account_code) AS account_label,
+        jl.debit_amount, jl.credit_amount, jl.label AS line_label
+      FROM journal_entries je
+      JOIN journal_lines jl ON jl.entry_id = je.id
+      LEFT JOIN accounts a ON a.company_id = je.company_id AND a.code = jl.account_code
+      WHERE je.company_id = ? AND je.entry_date >= CAST(? AS DATE) AND je.entry_date <= CAST(? AS DATE)
+      ORDER BY je.entry_date, je.created_at, je.id, jl.account_code
+    `, [req.auth.company_id, startDate, endDate]);
+    const csvCell = (value) => {
+      let text = String(value ?? '');
+      if (/^[=+@\-\t\r]/.test(text)) text = `'${text}`;
+      return `"${text.replaceAll('"', '""')}"`;
+    };
+    const columns = ['JournalCode', 'JournalLib', 'EcritureNum', 'EcritureDate', 'CompteNum', 'CompteLib', 'PieceRef', 'EcritureLib', 'Debit', 'Credit'];
+    const lines = rows.map((row) => [
+      'OD', row.type || 'Opérations diverses', row.entry_id, String(row.entry_date).slice(0, 10).replaceAll('-', ''),
+      row.account_code, row.account_label, row.entry_id, row.line_label || row.description,
+      Number(row.debit_amount || 0).toFixed(2).replace('.', ','), Number(row.credit_amount || 0).toFixed(2).replace('.', ',')
+    ].map(csvCell).join(';'));
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="nafa-sage-${startDate}-${endDate}.csv"`);
+    return res.send('\uFEFF' + [columns.map(csvCell).join(';'), ...lines].join('\r\n'));
   });
 
   app.use((err, req, res, next) => {
